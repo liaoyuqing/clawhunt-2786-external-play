@@ -43,7 +43,7 @@ mock/episodes.ts          接口桩数据：有 appId / 无 appId / 无外链 / 
 config/index.ts            唯一配置读取入口（宿主 ext config → 构建期注入 → 空配置）
 config/generated.ts        构建期注入槽位（仓库内为空值，由 config:gen 生成）
 tests/                    vitest 单测（62 条，5 个文件）
-docs/checks/              测试与状态日志（test / published-artifact / ac-states）
+docs/checks/              测试与状态日志（test / selfcheck / published-artifact / ac-states）
 docs/screenshots/         微信开发者工具模拟器真机渲染截图
 ```
 
@@ -51,12 +51,15 @@ docs/screenshots/         微信开发者工具模拟器真机渲染截图
 
 ```bash
 npm ci
-npm test        # vitest run
+npm run selfcheck   # 纯离线确定性自检：跑 all 用例并把 original 日志写 docs/checks/selfcheck.log
+npm test            # vitest run（同 selfcheck 的用例集）
 npm run typecheck
-npm run config:gen   # 可选：从环境变量生成 config/generated.ts
+npm run config:gen  # 可选：从环境变量生成 config/generated.ts
 ```
 
 实测输出（`docs/checks/test.log`）：5 个测试文件 / 62 条用例全部通过，退出码 0；`tsc --noEmit` 退出码 0。
+
+**确定性自检入口是 `npm run selfcheck`**（`scripts/selfcheck.mjs`）：纯离线、无网络、wx API 全部为注入的假实现，跑完把 vitest 原文写进 `docs/checks/selfcheck.log`，末行输出 `OK selfcheck files=5 tests=62`，任一用例失败即 exit 1。截图只是视觉补充，判据以该日志为准。
 
 同一套命令还在**匿名下载本仓库公开归档后解压到空目录**复跑过（`docs/checks/published-artifact.log`）：通过、三个退出码全 0，说明仓库里的代码本身即可运行，不依赖任何本机残留文件。
 
