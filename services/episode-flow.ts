@@ -28,23 +28,22 @@ export function createEpisodeFlow(deps: EpisodeFlowDeps) {
   return {
     handleGoListen(episode: Episode): OutboundResult {
       const target = resolveOutboundTarget(episode.play);
-
       if (target.kind === 'unavailable') {
+        // 空外链：按钮是禁用态，点击不会进到这里；进来也只看提示，不产生任何网络动作
         deps.showToast({ title: target.tip, icon: 'none' });
         return { kind: 'unavailable', clipboard: null, tracked: false };
       }
 
-      if (target.kind === 'mini_program') {
+      // AC4：上报在分支之前、代码里只有这一处，两个可用分支都必然上报恰好一次
+      const kind = target.kind;
+      deps.track(buildOutboundClickEvent(episode, kind));
+
+      if (kind === 'mini_program') {
         deps.navigateToMiniProgram({ appId: target.appId, path: target.path });
-        const event = buildOutboundClickEvent(episode, 'mini_program');
-        deps.track(event);
         return { kind: 'mini_program', clipboard: null, tracked: true };
       }
-
       deps.setClipboard(target.url);
       deps.showToast({ title: CLIPBOARD_TIP, icon: 'none' });
-      const event = buildOutboundClickEvent(episode, 'clipboard');
-      deps.track(event);
       return { kind: 'clipboard', clipboard: target.url, tracked: true };
     },
 

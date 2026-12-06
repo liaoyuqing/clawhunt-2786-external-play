@@ -28,7 +28,7 @@ function noopFlow() {
   });
 }
 
-describe('external 判定与三分支', () => {
+describe('external 判定与四态（空外链才是暂不可收听）', () => {
   it('有 appId 走小程序跳转', () => {
     expect(resolveOutboundTarget(EPISODE_WITH_APPID.play)).toEqual({
       kind: 'mini_program',
@@ -149,22 +149,22 @@ describe('事件载荷与判定入口', () => {
  */
 
 describe('外链与小程序参数输入校验', () => {
-  it('javascript: 伪协议判为不可用，退回「暂不可收听」', () => {
+  it('javascript: 伪协议不跳转也不判不可收听，仍复制原文并可上报', () => {
     const play = { ...EPISODE_WITHOUT_APPID.play, external_url: 'javascript:alert(1)' };
     expect(safeExternalUrl(play.external_url)).toBeNull();
-    expect(resolveOutboundTarget(play)).toEqual({ kind: 'unavailable', tip: UNAVAILABLE_TIP });
+    expect(resolveOutboundTarget(play)).toEqual({ kind: 'clipboard', url: 'javascript:alert(1)' });
   });
 
-  it('非 https 的 http 地址判为不可用', () => {
+  it('非 https 的 http 地址退回复制，不显示「暂不可收听」', () => {
     const play = { ...EPISODE_WITHOUT_APPID.play, external_url: 'http://x/y' };
     expect(safeExternalUrl(play.external_url)).toBeNull();
-    expect(resolveOutboundTarget(play).kind).toBe('unavailable');
+    expect(resolveOutboundTarget(play)).toEqual({ kind: 'clipboard', url: 'http://x/y' });
   });
 
-  it('含控制字符的 https 地址判为不可用', () => {
+  it('含控制字符的 https 地址退回复制（控制字符被剔除），不判不可收听', () => {
     const play = { ...EPISODE_WITHOUT_APPID.play, external_url: 'https://podcast.example.com/a\u0000b' };
     expect(safeExternalUrl(play.external_url)).toBeNull();
-    expect(resolveOutboundTarget(play).kind).toBe('unavailable');
+    expect(resolveOutboundTarget(play)).toEqual({ kind: 'clipboard', url: 'https://podcast.example.com/ab' });
   });
 
   it('appId 形态不合法但外链合法时，退回复制外链', () => {
@@ -223,10 +223,65 @@ describe('外链绝对地址的顺序判定（无路径 / 端口 / 查询串 / �
     expect(safeExternalUrl('https://a\nb')).toBeNull();
   });
 
-  it('HTTP:// 大写协议按小写比对后仍判为不可用（只放行 https）', () => {
-    expect(safeExternalUrl('HTTP://example.com')).toBeNull();
+  it('UPPER 协议不归一大小写：HTTPS:// 与 HTTP:// 一律不通过严格校验', () => {
+    expect(safeExternalUrl('HTTPS://example.com')).toBeNull();
+    expect(safeExternalUrl('Http://example.com')).toBeNull();
     expect(safeExternalUrl('http://example.com')).toBeNull();
     expect(safeExternalUrl('javascript:alert(1)')).toBeNull();
+  });
+
+  it('协议之后出现 // 或反斜杠一律拒绝（https://host//x 这种混淆结构）', () => {
+    expect(safeExternalUrl('https://a.com//b')).toBeNull();
+    expect(safeExternalUrl('https://a.com/x//y')).toBeNull();
+    expect(safeExternalUrl('https://a.com\\b')).toBeNull();
+    expect(safeExternalUrl('https://a.com/b')).not.toBeNull();
+  });
+});
+
+describe('四态语义：非空外链一律可点击可上报，只有为空才不可收听', () => {
+  function harness(play: Episode['play']) {
+    const events: unknown[] = [];
+    const clipboard: string[] = [];
+    const navigations: string[] = [];
+    const flow = createEpisodeFlow({
+      setClipboard: (d) => clipboard.push(d),
+      showToast: () => undefined,
+      navigateToMiniProgram: (o) => navigations.push(o.appId + o.path),
+      track: (e) => events.push(e),
+    });
+    const episode: Episode = { ...EPISODE_WITHOUT_APPID, play };
+    return { events, clipboard, navigations, result: flow.handleGoListen(episode) };
+  }
+
+  it('http:// 外链：复制并上报一次，kind=clipboard', () => {
+    const h = harness({ ...EPISODE_WITHOUT_APPID.play, external_url: 'http://x/y' });
+    expect(h.result.kind).toBe('clipboard');
+    expect(h.clipboard).toEqual(['http://x/y']);
+    expect(h.events.length).toBe(1);
+  });
+
+  it('首尾带空格的外链：剔除空白后复制，仍上报一次', () => {
+    const h = harness({ ...EPISODE_WITHOUT_APPID.play, external_url: ' https://a.com/b ' });
+    expect(h.result.kind).toBe('clipboard');
+    expect(h.clipboard).toEqual(['https://a.com/b']);
+    expect(h.events.length).toBe(1);
+  });
+
+  it('外链为空串或 null：才判「暂不可收听」，不复制不上报', () => {
+    for (const empty of ['', null]) {
+      const h = harness({ ...EPISODE_WITHOUT_APPID.play, external_url: empty });
+      expect(h.result).toEqual({ kind: 'unavailable', clipboard: null, tracked: false });
+      expect(h.clipboard).toEqual([]);
+      expect(h.events).toEqual([]);
+    }
+  });
+
+  it('小程序跳转分支同样恰好上报一次（上报发生在副作用之前）', () => {
+    const h = harness(EPISODE_WITH_APPID.play);
+    expect(h.result.kind).toBe('mini_program');
+    expect(h.navigations.length).toBe(1);
+    expect(h.events.length).toBe(1);
+    expect(h.events[0]).toMatchObject({ episode_id: EPISODE_WITHOUT_APPID.id, outbound_kind: 'mini_program' });
   });
 });
 

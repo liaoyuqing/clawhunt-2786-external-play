@@ -19,7 +19,9 @@
 | 列表页卡片按钮 | 播放图标 + 「播放」→ 进播放器 | 收听图标 + 「去收听」→ 只跳节目页 |
 | 迷你播放器 | 有当前曲目时出现 | 永不出现 |
 
-`external_url` 为空时卡片按钮换成禁用态「暂不可收听」，不跳转、不复制、不上报。
+`external_url` **为空**时卡片按钮换成禁用态「暂不可收听」，不跳转、不复制、不上报。字段非空但没通过 https 形态校验时
+（如 `http://`、`javascript:`、含空白），不做跳转、但**仍然复制原文并照常上报 `outbound_click`**——判据只有「空 / 非空」，
+不看校验结果，避免后台配错一个链接就让整条收听路径和埋点一起消失。
 
 ## 目录
 
@@ -35,14 +37,14 @@ utils/list-card.ts        列表卡片按钮与文案（play / go_listen）
 utils/mini-player.ts      迷你播放器可见性判定
 services/player.ts        全局播放器单例（含 play 调用计数，供 AC3 断言）
 services/list-flow.ts     列表点击编排（external 只导航，不进播放器）
-services/episode-flow.ts  节目页「前往收听」编排（判定 → 副作用 → 上报）
+services/episode-flow.ts  节目页「前往收听」编排（判定 → 上报 → 副作用）
 services/tracker.ts       outbound_click 埋点（内存队列 + send 注入）
 services/flow-types.ts    flow 层的依赖与结果类型
 mock/api.ts               页面唯一的取数入口（只读 fixture，不发任何 wx.request）
 mock/episodes.ts          接口桩数据：有 appId / 无 appId / 无外链 / 自有音频对照
 config/index.ts            唯一配置读取入口（宿主 ext config → 构建期注入 → 空配置）
 config/generated.ts        构建期注入槽位（仓库内为空值，由 config:gen 生成）
-tests/                    vitest 单测（62 条，5 个文件）
+tests/                    vitest 单测（67 条，5 个文件）
 docs/checks/              测试与状态日志（test / selfcheck / published-artifact / ac-states）
 docs/screenshots/         微信开发者工具模拟器真机渲染截图
 ```
@@ -57,9 +59,9 @@ npm run typecheck
 npm run config:gen  # 可选：从环境变量生成 config/generated.ts
 ```
 
-实测输出（`docs/checks/test.log`）：5 个测试文件 / 62 条用例全部通过，退出码 0；`tsc --noEmit` 退出码 0。
+实测输出（`docs/checks/test.log`）：5 个测试文件 / 67 条用例全部通过，退出码 0；`tsc --noEmit` 退出码 0。
 
-**确定性自检入口是 `npm run selfcheck`**（`scripts/selfcheck.mjs`）：纯离线、无网络、wx API 全部为注入的假实现，跑完把 vitest 原文写进 `docs/checks/selfcheck.log`，末行输出 `OK selfcheck files=5 tests=62`，任一用例失败即 exit 1。截图只是视觉补充，判据以该日志为准。
+**确定性自检入口是 `npm run selfcheck`**（`scripts/selfcheck.mjs`）：纯离线、无网络、wx API 全部为注入的假实现，跑完把 vitest 原文写进 `docs/checks/selfcheck.log`，末行输出 `OK selfcheck files=5 tests=67`，任一用例失败即 exit 1。截图只是视觉补充，判据以该日志为准。
 
 同一套命令还在**匿名下载本仓库公开归档后解压到空目录**复跑过（`docs/checks/published-artifact.log`）：通过、三个退出码全 0，说明仓库里的代码本身即可运行，不依赖任何本机残留文件。
 
@@ -123,7 +125,7 @@ npm run config:gen  # 可选：从环境变量生成 config/generated.ts
 | AC2 | `tests/ac2-clipboard.test.ts` | 无 appId 时 `setClipboard` 收到的字符串 `toBe` mock 的 `external_url` |
 | 配置 | `tests/config-env.test.ts` | 配置只从环境变量 / 宿主注入；缺配置不跳写死小程序、不发请求；脏值按未配置 |
 | AC3 | `tests/ac3-list-no-play.test.ts` | 用真实 `createPlayerStore()`，三种 external 点击后 `playCallCount() === 0`；自有音频对照为 1 |
-| AC4 | `tests/ac4-outbound-click.test.ts` | 每次点击产生且仅产生一条 `outbound_click`，字段含 `episode_id`、`platform`；另含缓冲封顶与日志静默的守门用例 |
+| AC4 | `tests/ac4-outbound-click.test.ts` | 每次点击产生且仅产生一条 `outbound_click`，字段含 `episode_id`、`platform`；`deps.track` 在 `services/episode-flow.ts` 里只有一处调用点，位于分支之前；另含缓冲封顶与日志静默的守门用例 |
 
 AC1（三种情况截图）见 `docs/screenshots/` 与 `docs/checks/ac-states.log`。
 
@@ -140,7 +142,8 @@ AC1（三种情况截图）见 `docs/screenshots/` 与 `docs/checks/ac-states.lo
 
 外部托管节目的外链与目标小程序参数都来自后台配置，属于不可信输入，因此判定层先做形态校验再使用：
 
-- `utils/external-play.ts:safeExternalUrl`：只放行 https 绝对地址；空值、超长（>512）、含控制字符（ASCII C0/DEL）、`javascript:` 等伪协议一律返回 `null`，按「暂不可收听」处理。
+- `utils/external-play.ts:safeExternalUrl`：只放行 https 绝对地址；空值、超长（>512）、含控制字符（ASCII C0/DEL）、`HTTPS://` 这类大小写变体、`javascript:` 等伪协议，以及 `https://host//x` 这样协议后出现 `//` 或反斜杠的混淆结构，一律返回 `null`（不做大小写归一，前缀逐字比对）。
+- `utils/external-play.ts:clipboardUrl`：剪贴板专用的宽松出口——只要字段非空就给出可复制文本（剔除空白与控制字符、截断 512）。`resolveOutboundTarget` 因此是四态：严格 https 通过 → 小程序跳转或复制原链接；不通过但非空 → 仍复制；真空 → `unavailable`。「能不能跳 / 能不能点」从严，「能不能复制」从宽。
 - `utils/external-play.ts:safeMiniProgramTarget`：appId 必须匹配 `wx` + 16 位十六进制；path 必须是以 `/` 开头、只含安全字符分段、且不含 `..` / `.` 相对段的路径，**也不能以 `/` 结尾**（小程序 path 带尾斜杠会让 `navigateToMiniProgram` 静默失败）。校验不通过时退回复制外链，而不是发起跳转。
 - `services/list-flow.ts:safeEpisodeId`：进入路由的节目 id 必须匹配 `[A-Za-z0-9_-]{1,64}`，不匹配就既不跳转也不调用播放器。
 - `services/tracker.ts`：debug 模式下也只输出累计条数（`[outbound_click] queued total=N`），不输出 episode_id / platform / outbound_kind 等任何业务字段值，开发者工具与第三方错误上报拿不到业务数据。

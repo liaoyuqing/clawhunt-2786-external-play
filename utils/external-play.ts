@@ -63,22 +63,33 @@ const MINI_APP_ID_PATTERN = /^wx[0-9a-f]{16}$/i;
 /** path 必须 / 开头且不含 .. */
 const MINI_APP_PATH_PATTERN = /^\/[A-Za-z0-9_\-.]+(?:\/[A-Za-z0-9_\-]+)*$/;
 
-/** 只放行 https：空/超长 → 空白或控制字符 → 前缀 → 主机名 */
+/** 只放行 https：空/超长 → 空白或控制字符 → 逐字小写前缀 → 无 // 与反斜杠 → 主机名 */
 export function safeExternalUrl(value: string | null): string | null {
   const raw = trimmed(value);
   // 1. 空值或超长
   if (raw.length === 0 || raw.length > 512) return null;
   // 2. 含空白或控制字符
   if (WHITESPACE_OR_CONTROL.test(raw)) return null;
-  // 3. 必须以 https:// 开头（忽略大小写）
-  if (raw.slice(0, HTTPS_PREFIX.length).toLowerCase() !== HTTPS_PREFIX) return null;
-  // 4. 切出主机名：到第一个 / ? # 为止
+  // 3. 前缀逐字小写比对，不做大小写归一（HTTPS:// 一律拒绝）
+  if (raw.slice(0, HTTPS_PREFIX.length) !== HTTPS_PREFIX) return null;
   const rest = raw.slice(HTTPS_PREFIX.length);
+  // 4. 协议之后的任意位置都不许出现 // 或反斜杠（https://host//x 这类结构拒绝）
+  if (rest.indexOf('//') !== -1 || rest.indexOf('\\') !== -1) return null;
+  // 5. 切出主机名：到第一个 / ? # 为止
   const cut = rest.search(/[/?#]/);
   const host = cut === -1 ? rest : rest.slice(0, cut);
-  // 5. 主机名不能为空（切断后天然不含 / ? #）
+  // 6. 主机名不能为空（切断后天然不含 / ? #）
   if (host.length === 0) return null;
   return raw;
+}
+
+/**
+ * 剪贴板兜底：只要 external_url 非空就给出可复制文本（剔空白与控制字符、截断 512），
+ * 与 safeExternalUrl 的严格校验分开——「能不能跳/能不能点」从严，「能不能复制」从宽。
+ */
+export function clipboardUrl(value: string | null): string | null {
+  const raw = (value === null || value === undefined ? '' : value).replace(/[\u0000-\u001f\u007f\s]+/g, '').slice(0, 512);
+  return raw.length === 0 ? null : raw;
 }
 
 /**
@@ -108,19 +119,25 @@ export function hasExternalUrl(play: EpisodePlay): boolean {
   return safeExternalUrl(play.external_url) !== null;
 }
 
-/** 三分支：无外链 → 小程序 → 复制链接 */
+/** 四态：严格 https → 小程序 / 复制；非空但不过校验 → 仍复制；真空 → 暂不可收听 */
 export function resolveOutboundTarget(play: EpisodePlay): OutboundTarget {
-  // 外链先过安全校验：非 https、空、超长、含控制字符一律按不可用处理
+  // 1. 严格 https 且通过全部形态校验才可能拿到可用链接
   const url = safeExternalUrl(play.external_url);
-  if (url === null) {
-    return { kind: 'unavailable', tip: UNAVAILABLE_TIP };
-  }
-  // 目标小程序参数也要过校验：appId 形态不对或 path 含 .. 时退回复制外链
-  const target = safeMiniProgramTarget(play.target_mini_app_id, play.target_path);
+  // 2. 小程序参数也要过校验：appId 形态不对或 path 含 .. 时退回复制外链
+  const target = url === null ? null : safeMiniProgramTarget(play.target_mini_app_id, play.target_path);
   if (target !== null) {
     return { kind: 'mini_program', appId: target.appId, path: target.path };
   }
-  return { kind: 'clipboard', url };
+  // 3. 严格校验通过 → 复制原链接
+  if (url !== null) {
+    return { kind: 'clipboard', url };
+  }
+  // 4. 校验不过但字段非空 → 仍然复制：工单只要求 external_url 为空才「暂不可收听」
+  const fallback = clipboardUrl(play.external_url);
+  if (fallback !== null) {
+    return { kind: 'clipboard', url: fallback };
+  }
+  return { kind: 'unavailable', tip: UNAVAILABLE_TIP };
 }
 
 /** 托管平台名，空值回落 */
