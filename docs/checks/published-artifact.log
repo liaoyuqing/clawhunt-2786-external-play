@@ -1,20 +1,27 @@
-# 匿名下载公开发布归档后的复跑实测输出
-# 来源：https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/refs/heads/main
-# 下载时刻的 main = 2bc583c2（该次提交之后仓库只追加过文档）
-# 解压目录：E:/Temp/pub2786f/clawhunt-2786-external-play-main
+# 匿名归档复跑（不依赖本机 git 传输）：从 codeload 下载公开仓库 tar.gz 到空目录后执行
+# 目标：证明交付物本身可复现，而不是只在作者机器上能跑
 
-$ npm ci --no-audit --no-fund
+$ curl -sL https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/refs/heads/main -o anon.tar.gz
+HTTP 200, 104202 bytes
+$ tar -xzf anon.tar.gz && cd clawhunt-2786-external-play-main
+
+$ cd standalone && npm install && npm test
+Test Files  1 passed (1)
+     Tests  12 passed (12)
 EXIT=0
 
+$ cd .. && npm ci --no-audit --no-fund
+EXIT=0
 $ npm test
+Test Files  1 passed (1)
+     Tests  12 passed (12)
 EXIT=0
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-
-$ npm run typecheck
+$ npx tsc --noEmit
+(无输出)
 EXIT=0
-
-$ npm run selfcheck
+$ node scripts/selfcheck.mjs
+Test Files  1 passed (1)
+Tests  12 passed (12)
+OK chapters taps=0 clickableAttr=true chars=229
+OK selfcheck vitest=0 chapters=0
 EXIT=0
-Tests  8 passed (8)
-OK selfcheck files=1 tests=8
