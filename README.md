@@ -28,13 +28,16 @@ app.ts / app.json / app.wxss / sitemap.json / project.config.json
 pages/list/index          节目列表页（卡片按钮判定 + 迷你播放器挂载）
 pages/episode/index       节目页（主播放按钮 / 前往收听卡片 / 章节列表）
 components/mini-player/   迷你播放器（是否渲染由纯函数决定）
-utils/external-play.ts    external 判定、三分支目标解析、章节时间点、outbound_click 载荷
+utils/external-play.ts    external 判定、三分支目标解析、outbound_click 载荷
+utils/episode-types.ts    节目与播放信息类型（Episode/EpisodePlay/OutboundTarget）
+utils/episode-view.ts     展示辅助（托管平台名、章节时间点）
 utils/list-card.ts        列表卡片按钮与文案（play / go_listen）
 utils/mini-player.ts      迷你播放器可见性判定
 services/player.ts        全局播放器单例（含 play 调用计数，供 AC3 断言）
 services/list-flow.ts     列表点击编排（external 只导航，不进播放器）
 services/episode-flow.ts  节目页「前往收听」编排（判定 → 副作用 → 上报）
 services/tracker.ts       outbound_click 埋点（内存队列 + send 注入）
+services/flow-types.ts    flow 层的依赖与结果类型
 mock/episodes.ts          接口桩数据：有 appId / 无 appId / 无外链 / 自有音频对照
 tests/                    vitest 单测（45 条，4 个文件）
 docs/checks/              测试与状态日志
