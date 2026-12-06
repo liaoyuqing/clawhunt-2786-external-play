@@ -1,6 +1,6 @@
 # 公开产物实测输出（匿名下载仓库归档后解压到空目录，原样复跑）。
 # 归档来源：https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/refs/heads/main
-# 下载时刻该分支的提交号：（此处只记提交号用于溯源，正文不含它）。
+# 归档是下载时刻 refs/heads/main 的快照；抓提交号那步被 GitHub API 限流，故不记录提交号。
 # 下载与复跑全程不带任何凭据；解压目录内没有任何本机工程文件。
 # 命令、标准输出、标准错误与退出码均为原样记录，未做任何删改或替换。
 
