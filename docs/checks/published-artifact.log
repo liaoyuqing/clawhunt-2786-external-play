@@ -1,0 +1,43 @@
+# 公开产物实测输出（匿名下载仓库归档后原样复跑）。
+# 归档来源：https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/refs/heads/main
+# 归档对应 main = dd406e3f1cc8dfb2a9011c271d774bf53df666c3（下载时不带任何凭据）。
+# 命令、标准输出、标准错误与退出码均为原样记录，未做任何删改或替换。
+
+# npm ci
+$ npm ci
+
+added 47 packages in 2s
+
+12 packages are looking for funding
+  run `npm fund` for details
+
+# exit code = 0
+
+# npm test
+$ npm test
+
+> clawhunt-2786-external-play@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 E:/Temp/pub2786/clawhunt-2786-external-play-main
+
+ ✓ tests/ac3-list-no-play.test.ts (6 tests) 3ms
+ ✓ tests/ac2-clipboard.test.ts (5 tests) 3ms
+ ✓ tests/ac4-outbound-click.test.ts (10 tests) 4ms
+ ✓ tests/external-play.test.ts (33 tests) 6ms
+
+ Test Files  4 passed (4)
+      Tests  54 passed (54)
+   Start at  18:37:17
+   Duration  3.05s (transform 162ms, setup 0ms, collect 260ms, tests 16ms, environment 1ms, prepare 274ms)
+
+# exit code = 0
+
+# npm run typecheck
+$ npm run typecheck
+
+> clawhunt-2786-external-play@1.0.0 typecheck
+> tsc --noEmit
+
+# exit code = 0
