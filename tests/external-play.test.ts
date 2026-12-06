@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildOutboundClickEvent,
+  safeExternalUrl,
+  safeMiniProgramTarget,
   formatChapterTimestamp,
   hasExternalUrl,
   isExternalEpisode,
@@ -30,7 +32,7 @@ describe('external 判定与三分支', () => {
     expect(resolveOutboundTarget(EPISODE_WITH_APPID.play)).toEqual({
       kind: 'mini_program',
       appId: 'wx1e2d3c4b5a697887',
-      path: 'pages/show/episode?ep=12',
+      path: '/pages/show/episode',
     });
   });
 
@@ -137,5 +139,53 @@ describe('事件载荷与判定入口', () => {
     const episode: Episode = EPISODE_WITHOUT_URL;
     flow.handleCardAction(episode);
     expect(navigations).toEqual(['/pages/episode/index?id=' + episode.id]);
+  });
+});
+
+/**
+ * 外链与小程序参数的输入校验（2026-12-06 评审 safety 意见）：
+ * 复制进剪贴板的外链、跳转用的小程序 appId/path 都必须先过形态校验。
+ */
+
+describe('外链与小程序参数输入校验', () => {
+  it('javascript: 伪协议判为不可用，退回「暂不可收听」', () => {
+    const play = { ...EPISODE_WITHOUT_APPID.play, external_url: 'javascript:alert(1)' };
+    expect(safeExternalUrl(play.external_url)).toBeNull();
+    expect(resolveOutboundTarget(play)).toEqual({ kind: 'unavailable', tip: UNAVAILABLE_TIP });
+  });
+
+  it('非 https 的 http 地址判为不可用', () => {
+    const play = { ...EPISODE_WITHOUT_APPID.play, external_url: 'http://x/y' };
+    expect(safeExternalUrl(play.external_url)).toBeNull();
+    expect(resolveOutboundTarget(play).kind).toBe('unavailable');
+  });
+
+  it('含控制字符的 https 地址判为不可用', () => {
+    const play = { ...EPISODE_WITHOUT_APPID.play, external_url: 'https://podcast.example.com/a\u0000b' };
+    expect(safeExternalUrl(play.external_url)).toBeNull();
+    expect(resolveOutboundTarget(play).kind).toBe('unavailable');
+  });
+
+  it('appId 形态不合法但外链合法时，退回复制外链', () => {
+    const play = { ...EPISODE_WITH_APPID.play, target_mini_app_id: 'wxzzz' };
+    expect(safeMiniProgramTarget(play.target_mini_app_id, play.target_path)).toBeNull();
+    expect(resolveOutboundTarget(play)).toEqual({
+      kind: 'clipboard',
+      url: 'https://podcast.example.com/show/member-space/ep-12',
+    });
+  });
+
+  it('path 含 .. 时退回复制外链', () => {
+    const play = { ...EPISODE_WITH_APPID.play, target_path: '/pages/a/../b' };
+    expect(safeMiniProgramTarget(play.target_mini_app_id, play.target_path)).toBeNull();
+    expect(resolveOutboundTarget(play).kind).toBe('clipboard');
+  });
+
+  it('合法 appId 与 path 仍走小程序跳转', () => {
+    expect(safeMiniProgramTarget('wx1e2d3c4b5a697887', '/pages/show/episode')).toEqual({
+      appId: 'wx1e2d3c4b5a697887',
+      path: '/pages/show/episode',
+    });
+    expect(resolveOutboundTarget(EPISODE_WITH_APPID.play).kind).toBe('mini_program');
   });
 });

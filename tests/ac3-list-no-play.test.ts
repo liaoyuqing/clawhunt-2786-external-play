@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createListFlow } from '../services/list-flow';
+import { createListFlow, safeEpisodeId } from '../services/list-flow';
 import { createPlayerStore, type PlayerStore } from '../services/player';
 import { EPISODE_OWN_AUDIO, EPISODE_WITH_APPID, EPISODE_WITHOUT_APPID, EPISODE_WITHOUT_URL } from '../mock/episodes';
 import type { Episode } from '../utils/external-play';
@@ -62,6 +62,16 @@ describe('AC3 外部托管节目在列表页点击不调用 player.play', () => 
     expect(h.player.playCallCount()).toBe(1);
     expect(h.player.getState().current).toBe(EPISODE_OWN_AUDIO);
     expect(h.navigations).toEqual([]);
+  });
+
+  it('非法节目 id 既不跳转也不进播放器（路由注入防护）', () => {
+    const dirty: Episode = { ...EPISODE_WITH_APPID, id: '../../evil?x=1' };
+    expect(safeEpisodeId(dirty.id)).toBeNull();
+    const result = h.flow.handleCardAction(dirty);
+    expect(result.action).toBe('rejected');
+    expect(result.url).toBeNull();
+    expect(h.navigations).toEqual([]);
+    expect(h.player.playCallCount()).toBe(0);
   });
 
   it('先点自有音频再点 external，计数只增加 1 次', () => {

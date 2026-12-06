@@ -109,6 +109,14 @@ function makeEvent(index: number): OutboundClickEvent {
   };
 }
 
+/**
+ * 埋点缓冲与日志的安全约束（2026-12-06 评审 safety 意见）：
+ * 1. 内存缓冲必须有上限，只保留最近 N 条，绝不无界增长。
+ * 2. received() 是单调计数，与封顶无关：「点击 N 次 = 上报 N 次」的语义不能因为封顶而失真。
+ * 3. 默认不打日志；即使开启 debug，也只输出累计条数，不含任何事件字段值。
+ */
+
+
 describe('AC4 埋点缓冲封顶与日志静默', () => {
   it('缓冲只保留最近 maxBuffer 条，received 单调计数不受封顶影响', () => {
     const maxBuffer = 5;
@@ -140,29 +148,6 @@ describe('AC4 埋点缓冲封顶与日志静默', () => {
     expect(tracker.events()[maxBuffer - 1].episode_id).toBe('ep_0025');
   });
 
-  it('默认不打日志；开启 debug 也只输出白名单字段', () => {
-    const spy = vi.spyOn(console, 'info').mockImplementation(() => undefined);
-    try {
-      const silent = createTracker({ send: () => undefined });
-      silent.outboundClick(makeEvent(1));
-      expect(spy).not.toHaveBeenCalled();
-
-      const verbose = createTracker({ send: () => undefined, debug: true });
-      verbose.outboundClick(makeEvent(2));
-      expect(spy).toHaveBeenCalledTimes(1);
-
-      const payload = String(spy.mock.calls[0][0]);
-      expect(payload).toContain('ep_0002');
-      expect(payload).toContain('云听播客');
-      // 输出的是白名单摘要，不是事件对象的整体序列化
-      expect(payload).toContain('"outbound_kind":"clipboard"');
-      expect(payload).not.toContain('"event":');
-      expect(payload).not.toContain('"event"');
-    } finally {
-      spy.mockRestore();
-    }
-  });
-
   it('本地待发队列同样有上限，不会无界增长', () => {
     expect(OUTBOUND_QUEUE_MAX).toBe(100);
   });
@@ -176,5 +161,30 @@ describe('AC4 埋点缓冲封顶与日志静默', () => {
     expect(tracker.events().length).toBe(100);
     expect(tracker.received()).toBe(120);
     expect(tracker.events()[99].episode_id).toBe('ep_0120');
+  });
+
+  it('默认不打日志；开启 debug 也只输出计数，不含任何事件字段值', () => {
+    const spy = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    try {
+      const silent = createTracker({ send: () => undefined });
+      silent.outboundClick(makeEvent(1));
+      expect(spy).not.toHaveBeenCalled();
+
+      const verbose = createTracker({ send: () => undefined, debug: true });
+      verbose.outboundClick(makeEvent(2));
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      const payload = String(spy.mock.calls[0][0]);
+      // 只允许出现计数，不允许出现任何业务字段值
+      expect(payload).toContain('[outbound_click]');
+      expect(payload).toContain('total=1');
+      expect(payload).not.toContain('ep_');
+      expect(payload).not.toContain('云听播客');
+      expect(payload).not.toContain('episode_id');
+      expect(payload).not.toContain('platform');
+      expect(payload).not.toContain('outbound_kind');
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

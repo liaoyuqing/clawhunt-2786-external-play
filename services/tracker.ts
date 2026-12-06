@@ -6,8 +6,9 @@ import type { OutboundClickEvent } from '../utils/external-play';
  *
  * 安全约束（2026-12-06 评审 safety 意见落地）：
  * 1. 内存缓冲有上限（默认 100 条），只保留最近 N 条，绝不无界增长，避免长时间停留导致内存膨胀。
- * 2. 事件对象不整体打印到 console：开发者工具、错误上报 SDK、日志采集都可能看到 console 输出，
- *    默认静默；只有显式传 debug: true（本地取证）才输出摘要，输出内容也只留白名单字段。
+ * 2. 事件内容一律不进 console：开发者工具、错误上报 SDK、日志采集都可能读到 console 输出，
+ *    默认完全静默；即使显式传 debug: true，也只输出累计条数，不输出 episode_id / platform / outbound_kind
+ *    等任何业务字段值。
  */
 
 export interface TrackerDeps {
@@ -49,12 +50,9 @@ export function createTracker(deps: TrackerDeps): Tracker {
         buffer.shift();
       }
       if (debug) {
-        // 只输出白名单字段，不整体序列化事件对象，避免内部状态外泄
-        console.info('[outbound_click] ' + JSON.stringify({
-          episode_id: event.episode_id,
-          platform: event.platform,
-          outbound_kind: event.outbound_kind,
-        }));
+        // 只打计数：连 episode_id / platform 都不输出，
+        // 开发者工具、第三方错误上报与日志采集都拿不到任何业务字段值。
+        console.info('[outbound_click] queued total=' + received);
       }
       deps.send(event);
     },

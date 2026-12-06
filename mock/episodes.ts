@@ -20,7 +20,7 @@ export const EPISODE_WITH_APPID: Episode = {
     external_platform: '声浪播客',
     external_platform_key: 'shenglang',
     target_mini_app_id: 'wx1e2d3c4b5a697887',
-    target_path: 'pages/show/episode?ep=12',
+    target_path: '/pages/show/episode',
   },
   chapters: [
     { start_seconds: 0, title: '开场与本期嘉宾' },
@@ -70,7 +70,7 @@ export const EPISODE_WITHOUT_URL: Episode = {
     external_platform: '声浪播客',
     external_platform_key: 'shenglang',
     target_mini_app_id: 'wx1e2d3c4b5a697887',
-    target_path: 'pages/show/episode?ep=14',
+    target_path: '/pages/show/episode',
   },
   chapters: [
     { start_seconds: 0, title: '开场' },
