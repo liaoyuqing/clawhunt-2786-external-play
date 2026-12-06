@@ -1,0 +1,137 @@
+import { createEpisodeFlow } from '../../services/episode-flow';
+import { playerStore } from '../../services/player';
+import { createTracker } from '../../services/tracker';
+import {
+  fetchEpisode,
+  isDemoScenario,
+  episodeForScenario,
+  type DemoScenario,
+} from '../../mock/episodes';
+import type { Episode } from '../../utils/external-play';
+import {
+  CLIPBOARD_TIP,
+  HOSTED_NOTICE,
+  isExternalEpisode,
+  platformLabel,
+  resolveOutboundTarget,
+  UNAVAILABLE_TIP,
+} from '../../utils/external-play';
+import { resolveMiniPlayer } from '../../utils/mini-player';
+
+/**
+ * 上报落地：先把事件写入本地待发队列（离线可重试），再尝试 POST。
+ * 队列同时是运行时可观察的回执：开发者工具里可直接核对「1 次点击 = 1 条 outbound_click」。
+ */
+export const OUTBOUND_QUEUE_KEY = 'outbound_click_queue';
+
+function enqueueOutbound(event: unknown): void {
+  const previous = (wx.getStorageSync(OUTBOUND_QUEUE_KEY) as unknown[]) || [];
+  wx.setStorageSync(OUTBOUND_QUEUE_KEY, previous.concat([event]));
+}
+
+const tracker = createTracker({
+  send: (event) => {
+    enqueueOutbound(event);
+    // 接口桩：真实实现替换为 POST /api/v1/mini/events
+    wx.request({
+      url: 'https://api.example.com/api/v1/mini/events',
+      method: 'POST',
+      data: event,
+      fail: () => undefined,
+    });
+  },
+});
+
+function resolveEpisode(id: string, scenario: string): Episode | null {
+  if (isDemoScenario(scenario)) return episodeForScenario(scenario);
+  return fetchEpisode(id);
+}
+
+Page({
+  data: {
+    episode: null as Episode | null,
+    chapters: [] as { time: string; title: string }[],
+    isExternal: false,
+    platformName: '',
+    hostedNotice: HOSTED_NOTICE,
+    unavailable: false,
+    unavailableTip: UNAVAILABLE_TIP,
+    durationText: '',
+    miniPlayerVisible: false,
+  },
+
+  onLoad(query: Record<string, string | undefined>) {
+    const scenario = String((query && query.scenario) || '');
+    const id = String((query && query.id) || '');
+    const episode = resolveEpisode(id, scenario);
+    if (!episode) {
+      wx.showToast({ title: '节目不存在', icon: 'none' });
+      return;
+    }
+    this.renderEpisode(episode);
+  },
+
+  onShow() {
+    const view = resolveMiniPlayer(playerStore.getState());
+    this.setData({ miniPlayerVisible: view.visible });
+  },
+
+  renderEpisode(episode: Episode) {
+    const flow = createEpisodeFlow({
+      setClipboard: () => undefined,
+      showToast: () => undefined,
+      navigateToMiniProgram: () => undefined,
+      track: () => undefined,
+    });
+    const isExternal = isExternalEpisode(episode);
+    const target = resolveOutboundTarget(episode.play);
+    this.setData({
+      episode,
+      chapters: episode.chapters.map((chapter) => ({
+        time: this.formatTime(chapter.start_seconds),
+        title: chapter.title,
+      })),
+      isExternal,
+      platformName: flow.cardPlatform(episode),
+      unavailable: isExternal && target.kind === 'unavailable',
+      durationText: this.formatTime(episode.duration_seconds),
+    });
+  },
+
+  formatTime(seconds: number): string {
+    const safe = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
+    const m = Math.floor(safe / 60);
+    const s = safe % 60;
+    return (m < 10 ? '0' + m : String(m)) + ':' + (s < 10 ? '0' + s : String(s));
+  },
+
+  handleGoListen() {
+    const episode = this.data.episode as Episode | null;
+    if (!episode) return;
+
+    const flow = createEpisodeFlow({
+      setClipboard: (data: string) => {
+        wx.setClipboardData({ data });
+      },
+      showToast: (options: { title: string; icon: 'none' | 'success' }) => {
+        wx.showToast({ title: options.title, icon: options.icon });
+      },
+      navigateToMiniProgram: (options: { appId: string; path: string }) => {
+        wx.navigateToMiniProgram({ appId: options.appId, path: options.path });
+      },
+      track: (event) => {
+        tracker.outboundClick(event);
+      },
+    });
+
+    flow.handleGoListen(episode);
+  },
+
+  handlePlayAudio() {
+    const episode = this.data.episode as Episode | null;
+    if (!episode || isExternalEpisode(episode)) return;
+    playerStore.play(episode);
+    const view = resolveMiniPlayer(playerStore.getState());
+    this.setData({ miniPlayerVisible: view.visible });
+  },
+});

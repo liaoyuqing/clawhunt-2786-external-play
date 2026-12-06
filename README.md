@@ -1,0 +1,99 @@
+# clawhunt-2786-external-play
+
+会员空间平台 · 创始人播客栏目：**外部托管节目**在小程序里的收听与跳转展示。
+
+微信原生小程序 + TypeScript + TDesign 小程序组件。本单处理 `play.type === "external"` 的三种形态：
+有目标小程序 appId、无 appId、无外链。
+
+## 问题与方案
+
+外部托管节目（合作平台托管音源）在本平台上没有音源，一旦进入全局播放器就会出现底部迷你播放器、
+却播不出声音。所以这类节目走一条独立的展示与跳转链路：
+
+| 位置 | 自有音频（`type: "audio"`） | 外部托管（`type: "external"`） |
+| --- | --- | --- |
+| 节目页主按钮 | 「播放本期」蓝色实心按钮 → `playerStore.play` | 隐藏主播放按钮，改「前往收听」卡片 |
+| 节目页卡片 | 无 | 显示托管平台名 + 「本节目由合作平台提供收听」 |
+| 卡片点击 | — | 有 appId+path → `wx.navigateToMiniProgram`；否则 `wx.setClipboardData(external_url)` + 提示 |
+| 章节列表 | 时间点 + 标题 | 同样只有时间点 + 标题，不提供点击跳转 |
+| 列表页卡片按钮 | 播放图标 + 「播放」→ 进播放器 | 收听图标 + 「去收听」→ 只跳节目页 |
+| 迷你播放器 | 有当前曲目时出现 | 永不出现 |
+
+`external_url` 为空时卡片按钮换成禁用态「暂不可收听」，不跳转、不复制、不上报。
+
+## 目录
+
+```
+app.ts / app.json / app.wxss / sitemap.json / project.config.json
+pages/list/index          节目列表页（卡片按钮判定 + 迷你播放器挂载）
+pages/episode/index       节目页（主播放按钮 / 前往收听卡片 / 章节列表）
+components/mini-player/   迷你播放器（是否渲染由纯函数决定）
+utils/external-play.ts    external 判定、三分支目标解析、章节时间点、outbound_click 载荷
+utils/list-card.ts        列表卡片按钮与文案（play / go_listen）
+utils/mini-player.ts      迷你播放器可见性判定
+services/player.ts        全局播放器单例（含 play 调用计数，供 AC3 断言）
+services/list-flow.ts     列表点击编排（external 只导航，不进播放器）
+services/episode-flow.ts  节目页「前往收听」编排（判定 → 副作用 → 上报）
+services/tracker.ts       outbound_click 埋点（内存队列 + send 注入）
+mock/episodes.ts          接口桩数据：有 appId / 无 appId / 无外链 / 自有音频对照
+tests/                    vitest 单测（33 条）
+docs/checks/              测试与状态日志
+docs/screenshots/         微信开发者工具模拟器真机渲染截图
+```
+
+## 安装与运行
+
+```bash
+npm ci
+npm test        # vitest run
+npm run typecheck
+```
+
+实测输出（`docs/checks/test.log`）：4 个测试文件 / 33 条用例全部通过，退出码 0；`tsc --noEmit` 退出码 0。
+
+## 微信开发者工具
+
+1. 导入本目录（`project.config.json` 已开启 `useCompilerPlugins: ["typescript"]` 与 `nodeModules: true`）。
+2. 「工具 → 构建 npm」生成 `miniprogram_npm`（TDesign 组件）。
+3. 编译后默认进 `pages/list/index`。
+
+### 三种情况的取证入口
+
+节目页 `onLoad` 支持开发期演示参数 `scenario`，用于在模拟器里直接渲染三种形态（只选取 mock 数据，
+不改变任何判定逻辑）：
+
+| scenario | 渲染的内容 | mock |
+| --- | --- | --- |
+| `with_appid` | 有 appId：卡片按钮可点，点击跳目标小程序 | `mock/episodes.ts:EPISODE_WITH_APPID` |
+| `without_appid` | 无 appId：点击复制外链 | `mock/episodes.ts:EPISODE_WITHOUT_APPID` |
+| `without_url` | 无外链：「暂不可收听」禁用态 | `mock/episodes.ts:EPISODE_WITHOUT_URL` |
+
+页面路径示例：`pages/episode/index?scenario=without_appid`。
+
+## 接口桩与对接点
+
+真实接口由「创始人播客栏目」后端工单提供，本单按下列契约先 mock，替换时保持签名即可：
+
+| 用途 | 本单实现 | 契约 |
+| --- | --- | --- |
+| 节目列表 | `mock/episodes.ts:fetchEpisodes` | `GET /api/v1/mini/podcast/episodes` → `{ items: Episode[] }` |
+| 节目详情 | `mock/episodes.ts:fetchEpisode` | `GET /api/v1/mini/podcast/episodes/{id}` → `Episode` |
+| 埋点上报 | `services/tracker.ts:createTracker` | `POST /api/v1/mini/events`，body 为 `outbound_click` 事件 |
+| 会员态 | 本单不涉及 | 由 S3-MINI（会员小程序 v1）提供 |
+
+`Episode.play` 字段：`type`（`audio` / `external`）、`audio_url`、`external_url`、`external_platform`
+（展示名）、`external_platform_key`、`target_mini_app_id`、`target_path`。
+
+## 测试与 AC 对应
+
+| AC | 测试文件 | 断言要点 |
+| --- | --- | --- |
+| AC2 | `tests/ac2-clipboard.test.ts` | 无 appId 时 `setClipboard` 收到的字符串 `toBe` mock 的 `external_url` |
+| AC3 | `tests/ac3-list-no-play.test.ts` | 用真实 `createPlayerStore()`，三种 external 点击后 `playCallCount() === 0`；自有音频对照为 1 |
+| AC4 | `tests/ac4-outbound-click.test.ts` | 每次点击产生且仅产生一条 `outbound_click`，字段含 `episode_id`、`platform` |
+
+AC1（三种情况截图）见 `docs/screenshots/` 与 `docs/checks/ac-states.log`。
+
+## 数据说明
+
+页面与 mock 中的全部内容（节目名、平台名、外链域名、封面图）均为虚构测试数据，不含真实个人信息或企业信息。

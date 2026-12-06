@@ -1,0 +1,141 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildOutboundClickEvent,
+  formatChapterTimestamp,
+  hasExternalUrl,
+  isExternalEpisode,
+  platformLabel,
+  resolveOutboundTarget,
+  UNAVAILABLE_TIP,
+} from '../utils/external-play';
+import { createEpisodeFlow, toChapterViews } from '../services/episode-flow';
+import { createListFlow } from '../services/list-flow';
+import { createPlayerStore } from '../services/player';
+import { formatDuration, resolveListCardAction } from '../utils/list-card';
+import { resolveMiniPlayer } from '../utils/mini-player';
+import { EPISODE_OWN_AUDIO, EPISODE_WITH_APPID, EPISODE_WITHOUT_APPID, EPISODE_WITHOUT_URL } from '../mock/episodes';
+import type { Episode } from '../utils/external-play';
+
+function noopFlow() {
+  return createEpisodeFlow({
+    setClipboard: () => undefined,
+    showToast: () => undefined,
+    navigateToMiniProgram: () => undefined,
+    track: () => undefined,
+  });
+}
+
+describe('external 判定与三分支', () => {
+  it('有 appId 走小程序跳转', () => {
+    expect(resolveOutboundTarget(EPISODE_WITH_APPID.play)).toEqual({
+      kind: 'mini_program',
+      appId: 'wx1e2d3c4b5a697887',
+      path: 'pages/show/episode?ep=12',
+    });
+  });
+
+  it('无 appId 走复制链接', () => {
+    expect(resolveOutboundTarget(EPISODE_WITHOUT_APPID.play).kind).toBe('clipboard');
+  });
+
+  it('无外链走不可收听', () => {
+    expect(resolveOutboundTarget(EPISODE_WITHOUT_URL.play)).toEqual({ kind: 'unavailable', tip: UNAVAILABLE_TIP });
+  });
+
+  it('只有 appId 没有 path 时不算跳转条件', () => {
+    const play = { ...EPISODE_WITH_APPID.play, target_path: null };
+    expect(resolveOutboundTarget(play).kind).toBe('clipboard');
+  });
+
+  it('纯空白外链按无外链处理', () => {
+    const play = { ...EPISODE_WITHOUT_APPID.play, external_url: '   ' };
+    expect(hasExternalUrl(play)).toBe(false);
+    expect(resolveOutboundTarget(play).kind).toBe('unavailable');
+  });
+});
+
+describe('节目页主播放按钮与前往收听卡片互斥', () => {
+  it('external 隐藏主播放按钮，显示前往收听卡片', () => {
+    const flow = noopFlow();
+    expect(flow.showsPlayButton(EPISODE_WITH_APPID)).toBe(false);
+    expect(flow.showsOutboundCard(EPISODE_WITH_APPID)).toBe(true);
+  });
+
+  it('自有音频显示主播放按钮，不显示前往收听卡片', () => {
+    const flow = noopFlow();
+    expect(flow.showsPlayButton(EPISODE_OWN_AUDIO)).toBe(true);
+    expect(flow.showsOutboundCard(EPISODE_OWN_AUDIO)).toBe(false);
+  });
+
+  it('卡片平台名取 external_platform，缺失时回落到通用文案', () => {
+    const flow = noopFlow();
+    expect(flow.cardPlatform(EPISODE_WITH_APPID)).toBe('声浪播客');
+    const play = { ...EPISODE_WITH_APPID.play, external_platform: null };
+    expect(platformLabel(play)).toBe('合作平台');
+  });
+});
+
+describe('章节列表只读', () => {
+  it('章节只有时间点与标题，clickable 恒为 false', () => {
+    const chapters = toChapterViews(EPISODE_WITH_APPID);
+    expect(chapters.length).toBe(EPISODE_WITH_APPID.chapters.length);
+    for (const chapter of chapters) {
+      expect(Object.keys(chapter).sort()).toEqual(['clickable', 'time', 'title']);
+      expect(chapter.clickable).toBe(false);
+    }
+  });
+
+  it('时间点格式化为 mm:ss', () => {
+    expect(formatChapterTimestamp(0)).toBe('00:00');
+    expect(formatChapterTimestamp(425)).toBe('07:05');
+    expect(formatChapterTimestamp(2405)).toBe('40:05');
+    expect(formatChapterTimestamp(3725)).toBe('1:02:05');
+  });
+});
+
+describe('迷你播放器与列表按钮', () => {
+  it('external 节目即使进入播放态也不渲染迷你播放器', () => {
+    const view = resolveMiniPlayer({ current: EPISODE_WITH_APPID, playing: true });
+    expect(view.visible).toBe(false);
+    expect(view.reason).toBe('external_episode');
+  });
+
+  it('自有音频有当前曲目时迷你播放器可见', () => {
+    expect(resolveMiniPlayer({ current: EPISODE_OWN_AUDIO, playing: true }).visible).toBe(true);
+  });
+
+  it('列表按钮 external 为「去收听」、自有音频为「播放」', () => {
+    expect(resolveListCardAction(EPISODE_WITH_APPID)).toMatchObject({ mode: 'go_listen', label: '去收听' });
+    expect(resolveListCardAction(EPISODE_OWN_AUDIO)).toMatchObject({ mode: 'play', label: '播放' });
+  });
+
+  it('时长格式化为 mm:ss', () => {
+    expect(formatDuration(3180)).toBe('53:00');
+    expect(formatDuration(65)).toBe('01:05');
+  });
+});
+
+describe('事件载荷与判定入口', () => {
+  it('outbound_click 含 episode_id 与 platform', () => {
+    const event = buildOutboundClickEvent(EPISODE_WITHOUT_APPID, 'clipboard');
+    expect(event).toEqual({
+      event: 'outbound_click',
+      episode_id: 'ep_1004',
+      platform: '云听播客',
+      outbound_kind: 'clipboard',
+    });
+  });
+
+  it('isExternalEpisode 只认 type=external', () => {
+    expect(isExternalEpisode(EPISODE_WITH_APPID)).toBe(true);
+    expect(isExternalEpisode(EPISODE_OWN_AUDIO)).toBe(false);
+  });
+
+  it('列表点击 external 时只导航，路由带节目 id', () => {
+    const navigations: string[] = [];
+    const flow = createListFlow({ player: createPlayerStore(), navigateTo: (url) => navigations.push(url) });
+    const episode: Episode = EPISODE_WITHOUT_URL;
+    flow.handleCardAction(episode);
+    expect(navigations).toEqual(['/pages/episode/index?id=' + episode.id]);
+  });
+});
