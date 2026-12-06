@@ -1,5 +1,5 @@
 # 干净克隆复跑实测输出。clone 来源为公开仓库 https://github.com/liaoyuqing/clawhunt-2786-external-play.git
-# captured 2026-12-06 17:28:25 on node v26.13.1 / npm 11.20.0
+# clone HEAD = d261306d54e7c537fb72bcc81a4162931bf340b5
 
 $ npm ci
 
@@ -7,16 +7,6 @@ added 47 packages in 2s
 
 12 packages are looking for funding
   run `npm fund` for details
-node.exe : npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
-At line:1 char:1
-+ & "E:\node-v26/node.exe" "E:\node-v26/node_modules/npm/bin/npm-cli.js ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (npm warn instal...y allowScripts::String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-npm warn install-scripts   esbuild@0.21.5 (postinstall: node install.js)
-npm warn install-scripts
-npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
 EXIT=0
 
 $ npm test
@@ -24,26 +14,18 @@ $ npm test
 > clawhunt-2786-external-play@1.0.0 test
 > vitest run
 
-node.exe : [33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cj
-s-node-api-deprecated for more details.[39m
-At line:1 char:1
-+ & "E:\node-v26/node.exe" "E:\node-v26/node_modules/npm/bin/npm-cli.js ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: ([33mThe CJS bu...e details.[39m:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
 
- RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/clean
+ RUN  v2.1.9 E:/Temp/clean2786
 
- ✓ tests/ac3-list-no-play.test.ts (6 tests) 3ms
  ✓ tests/ac2-clipboard.test.ts (5 tests) 3ms
+ ✓ tests/ac3-list-no-play.test.ts (6 tests) 3ms
  ✓ tests/ac4-outbound-click.test.ts (10 tests) 4ms
- ✓ tests/external-play.test.ts (24 tests) 5ms
+ ✓ tests/external-play.test.ts (33 tests) 6ms
 
  Test Files  4 passed (4)
-      Tests  45 passed (45)
-   Start at  17:28:31
-   Duration  3.00s (transform 150ms, setup 0ms, collect 236ms, tests 15ms, environment 1ms, prepare 302ms)
+      Tests  54 passed (54)
+   Start at  18:28:30
+   Duration  3.14s (transform 154ms, setup 0ms, collect 271ms, tests 16ms, environment 0ms, prepare 265ms)
 EXIT=0
 
 $ npm run typecheck
