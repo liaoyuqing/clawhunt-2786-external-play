@@ -1,77 +1,11 @@
+# 离线确定性自检原文（npm run selfcheck：scripts/selfcheck.mjs 直接调用本地 vitest）。
+# 纯离线、无网络；wx API 由 tests 内注入的假实现提供。末行 OK 即为通过。
+# captured 2026-12-06T13:22:40.537Z
 
- RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo
 
- ✓ tests/config-env.test.ts > 配置只从环境变量 / 宿主注入读取 > 仓库内生成槽位为空值：默认配置没有 appId，也没有上报地址
- ✓ tests/config-env.test.ts > 配置只从环境变量 / 宿主注入读取 > 未配置 appId 时不覆盖 fixture 的演示值
- ✓ tests/config-env.test.ts > 配置只从环境变量 / 宿主注入读取 > 配置了 appId 时覆盖 fixture 的演示值
- ✓ tests/config-env.test.ts > 配置只从环境变量 / 宿主注入读取 > appId 形态不合法时按未配置处理
- ✓ tests/config-env.test.ts > 配置只从环境变量 / 宿主注入读取 > 上报地址只接受 https，其余按未配置处理
- ✓ tests/config-env.test.ts > 配置只从环境变量 / 宿主注入读取 > 配置缺省时 resolveReportUrl 返回 null，调用方不发请求
- ✓ tests/config-env.test.ts > 配置只从环境变量 / 宿主注入读取 > 配置值两端空白被裁掉后再校验
- ✓ tests/config-env.test.ts > 配置只从环境变量 / 宿主注入读取 > 无外链节目与配置无关：没配置也不会变成可跳转
- ✓ tests/ac2-clipboard.test.ts > AC2 无 appId 时剪贴板内容等于 external_url > mock 里的无 appId 节目确实没有目标小程序
- ✓ tests/ac2-clipboard.test.ts > AC2 无 appId 时剪贴板内容等于 external_url > 点击「前往收听」把 external_url 原样写进剪贴板
- ✓ tests/ac2-clipboard.test.ts > AC2 无 appId 时剪贴板内容等于 external_url > 剪贴板内容与 external_url 逐字符相等（长度与首尾也一致）
- ✓ tests/ac2-clipboard.test.ts > AC2 无 appId 时剪贴板内容等于 external_url > 无 appId 分支不跳小程序，只复制并提示
- ✓ tests/ac2-clipboard.test.ts > AC2 无 appId 时剪贴板内容等于 external_url > 判定函数对「有 appId」与「无 appId」给出不同分支
- ✓ tests/ac3-list-no-play.test.ts > AC3 外部托管节目在列表页点击不调用 player.play > 三种 external 节目点击后 play 调用次数都是 0
- ✓ tests/ac3-list-no-play.test.ts > AC3 外部托管节目在列表页点击不调用 player.play > 点击 external 卡片只跳节目页，不改变播放器状态
- ✓ tests/ac3-list-no-play.test.ts > AC3 外部托管节目在列表页点击不调用 player.play > 无外链的 external 节目同样不进播放器
- ✓ tests/ac3-list-no-play.test.ts > AC3 外部托管节目在列表页点击不调用 player.play > 反向对照：自有音频节目点击会调用 player.play（证明断言有区分力）
- ✓ tests/ac3-list-no-play.test.ts > AC3 外部托管节目在列表页点击不调用 player.play > 非法节目 id 既不跳转也不进播放器（路由注入防护）
- ✓ tests/ac3-list-no-play.test.ts > AC3 外部托管节目在列表页点击不调用 player.play > 先点自有音频再点 external，计数只增加 1 次
- ✓ tests/ac4-outbound-click.test.ts > AC4 每次点击「前往收听」上报一次 outbound_click > 有 appId：点击一次产生一条事件，字段齐全
- ✓ tests/ac4-outbound-click.test.ts > AC4 每次点击「前往收听」上报一次 outbound_click > 无 appId：点击一次同样只上报一条事件
- ✓ tests/ac4-outbound-click.test.ts > AC4 每次点击「前往收听」上报一次 outbound_click > 点击三次上报三条，事件不合并也不丢
- ✓ tests/ac4-outbound-click.test.ts > AC4 每次点击「前往收听」上报一次 outbound_click > 事件里的 platform 来自 mock 的 external_platform
- ✓ tests/ac4-outbound-click.test.ts > AC4 每次点击「前往收听」上报一次 outbound_click > 无外链时点击不跳转、不复制、不上报（按钮本身是禁用态）
- ✓ tests/ac4-outbound-click.test.ts > AC4 每次点击「前往收听」上报一次 outbound_click > 上报与跳转/复制同步发生：有副作用的点击必有事件
- ✓ tests/ac4-outbound-click.test.ts > AC4 埋点缓冲封顶与日志静默 > 缓冲只保留最近 maxBuffer 条，received 单调计数不受封顶影响
- ✓ tests/ac4-outbound-click.test.ts > AC4 埋点缓冲封顶与日志静默 > 本地待发队列同样有上限，不会无界增长
- ✓ tests/ac4-outbound-click.test.ts > AC4 埋点缓冲封顶与日志静默 > 默认缓冲上限是 100，maxBuffer 可覆盖
- ✓ tests/ac4-outbound-click.test.ts > AC4 埋点缓冲封顶与日志静默 > 默认不打日志；开启 debug 也只输出计数，不含任何事件字段值
- ✓ tests/external-play.test.ts > external 判定与四态（空外链才是暂不可收听） > 有 appId 走小程序跳转
- ✓ tests/external-play.test.ts > external 判定与四态（空外链才是暂不可收听） > 无 appId 走复制链接
- ✓ tests/external-play.test.ts > external 判定与四态（空外链才是暂不可收听） > 无外链走不可收听
- ✓ tests/external-play.test.ts > external 判定与四态（空外链才是暂不可收听） > 只有 appId 没有 path 时不算跳转条件
- ✓ tests/external-play.test.ts > external 判定与四态（空外链才是暂不可收听） > 纯空白外链按无外链处理
- ✓ tests/external-play.test.ts > 节目页主播放按钮与前往收听卡片互斥 > external 隐藏主播放按钮，显示前往收听卡片
- ✓ tests/external-play.test.ts > 节目页主播放按钮与前往收听卡片互斥 > 自有音频显示主播放按钮，不显示前往收听卡片
- ✓ tests/external-play.test.ts > 节目页主播放按钮与前往收听卡片互斥 > 卡片平台名取 external_platform，缺失时回落到通用文案
- ✓ tests/external-play.test.ts > 章节列表只读 > 章节只有时间点与标题，clickable 恒为 false
- ✓ tests/external-play.test.ts > 章节列表只读 > 时间点格式化为 mm:ss
- ✓ tests/external-play.test.ts > 迷你播放器与列表按钮 > external 节目即使进入播放态也不渲染迷你播放器
- ✓ tests/external-play.test.ts > 迷你播放器与列表按钮 > 自有音频有当前曲目时迷你播放器可见
- ✓ tests/external-play.test.ts > 迷你播放器与列表按钮 > 列表按钮 external 为「去收听」、自有音频为「播放」
- ✓ tests/external-play.test.ts > 迷你播放器与列表按钮 > 时长格式化为 mm:ss
- ✓ tests/external-play.test.ts > 事件载荷与判定入口 > outbound_click 含 episode_id 与 platform
- ✓ tests/external-play.test.ts > 事件载荷与判定入口 > isExternalEpisode 只认 type=external
- ✓ tests/external-play.test.ts > 事件载荷与判定入口 > 列表点击 external 时只导航，路由带节目 id
- ✓ tests/external-play.test.ts > 外链与小程序参数输入校验 > javascript: 伪协议不跳转也不判不可收听，仍复制原文并可上报
- ✓ tests/external-play.test.ts > 外链与小程序参数输入校验 > 非 https 的 http 地址退回复制，不显示「暂不可收听」
- ✓ tests/external-play.test.ts > 外链与小程序参数输入校验 > 含控制字符的 https 地址退回复制（控制字符被剔除），不判不可收听
- ✓ tests/external-play.test.ts > 外链与小程序参数输入校验 > appId 形态不合法但外链合法时，退回复制外链
- ✓ tests/external-play.test.ts > 外链与小程序参数输入校验 > path 以 / 结尾时退回复制外链（小程序 path 不能以斜杠结尾）
- ✓ tests/external-play.test.ts > 外链与小程序参数输入校验 > path 含 .. 时退回复制外链
- ✓ tests/external-play.test.ts > 外链与小程序参数输入校验 > 合法 appId 与 path 仍走小程序跳转
- ✓ tests/external-play.test.ts > 外链绝对地址的顺序判定（无路径 / 端口 / 查询串 / 非法形态） > https://example.com 这种无路径绝对地址判为可用
- ✓ tests/external-play.test.ts > 外链绝对地址的顺序判定（无路径 / 端口 / 查询串 / 非法形态） > https://example.com/ 带尾斜杠同样可用
- ✓ tests/external-play.test.ts > 外链绝对地址的顺序判定（无路径 / 端口 / 查询串 / 非法形态） > https://example.com:8443/p?q=1 带端口与查询串可用
- ✓ tests/external-play.test.ts > 外链绝对地址的顺序判定（无路径 / 端口 / 查询串 / 非法形态） > https:// 无主机名判为不可用
- ✓ tests/external-play.test.ts > 外链绝对地址的顺序判定（无路径 / 端口 / 查询串 / 非法形态） > https://a b 含空格判为不可用
- ✓ tests/external-play.test.ts > 外链绝对地址的顺序判定（无路径 / 端口 / 查询串 / 非法形态） > UPPER 协议不归一大小写：HTTPS:// 与 HTTP:// 一律不通过严格校验
- ✓ tests/external-play.test.ts > 外链绝对地址的顺序判定（无路径 / 端口 / 查询串 / 非法形态） > 协议之后出现 // 或反斜杠一律拒绝（https://host//x 这种混淆结构）
- ✓ tests/external-play.test.ts > 四态语义：非空外链一律可点击可上报，只有为空才不可收听 > http:// 外链：复制并上报一次，kind=clipboard
- ✓ tests/external-play.test.ts > 四态语义：非空外链一律可点击可上报，只有为空才不可收听 > 首尾带空格的外链：剔除空白后复制，仍上报一次
- ✓ tests/external-play.test.ts > 四态语义：非空外链一律可点击可上报，只有为空才不可收听 > 外链为空串或 null：才判「暂不可收听」，不复制不上报
- ✓ tests/external-play.test.ts > 四态语义：非空外链一律可点击可上报，只有为空才不可收听 > 小程序跳转分支同样恰好上报一次（上报发生在副作用之前）
- ✓ tests/external-play.test.ts > 接口桩层（mock）与发布环境保护 > release 下 scenario=with_appid 被忽略，仍按 id 返回
- ✓ tests/external-play.test.ts > 接口桩层（mock）与发布环境保护 > 非 release 环境才允许 scenario 覆盖
- ✓ tests/external-play.test.ts > 接口桩层（mock）与发布环境保护 > mock 层不产生任何网络调用
+> clawhunt-2786-external-play@1.0.0 selfcheck
+> node scripts/selfcheck.mjs
 
- Test Files  5 passed (5)
-      Tests  67 passed (67)
-   Start at  20:36:49
-   Duration  5.38s (transform 531ms, setup 0ms, collect 860ms, tests 55ms, environment 1ms, prepare 909ms)
-
-The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+Test Files  5 passed (5)
+Tests  71 passed (71)
+OK selfcheck files=5 tests=71

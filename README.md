@@ -44,7 +44,7 @@ mock/api.ts               页面唯一的取数入口（只读 fixture，不发�
 mock/episodes.ts          接口桩数据：有 appId / 无 appId / 无外链 / 自有音频对照
 config/index.ts            唯一配置读取入口（宿主 ext config → 构建期注入 → 空配置）
 config/generated.ts        构建期注入槽位（仓库内为空值，由 config:gen 生成）
-tests/                    vitest 单测（67 条，5 个文件）
+tests/                    vitest 单测（71 条，5 个文件）
 docs/checks/              测试与状态日志（test / selfcheck / published-artifact / ac-states）
 docs/screenshots/         微信开发者工具模拟器真机渲染截图
 ```
@@ -59,9 +59,9 @@ npm run typecheck
 npm run config:gen  # 可选：从环境变量生成 config/generated.ts
 ```
 
-实测输出（`docs/checks/test.log`）：5 个测试文件 / 67 条用例全部通过，退出码 0；`tsc --noEmit` 退出码 0。
+实测输出（`docs/checks/test.log`）：5 个测试文件 / 71 条用例全部通过，退出码 0；`tsc --noEmit` 退出码 0。
 
-**确定性自检入口是 `npm run selfcheck`**（`scripts/selfcheck.mjs`）：纯离线、无网络、wx API 全部为注入的假实现，跑完把 vitest 原文写进 `docs/checks/selfcheck.log`，末行输出 `OK selfcheck files=5 tests=67`，任一用例失败即 exit 1。截图只是视觉补充，判据以该日志为准。
+**确定性自检入口是 `npm run selfcheck`**（`scripts/selfcheck.mjs`）：纯离线、无网络、wx API 全部为注入的假实现，跑完把 vitest 原文写进 `docs/checks/selfcheck.log`，末行输出 `OK selfcheck files=5 tests=71`，任一用例失败即 exit 1。截图只是视觉补充，判据以该日志为准。
 
 同一套命令还在**匿名下载本仓库公开归档后解压到空目录**复跑过（`docs/checks/published-artifact.log`）：通过、三个退出码全 0，说明仓库里的代码本身即可运行，不依赖任何本机残留文件。
 

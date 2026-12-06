@@ -1,13 +1,7 @@
 import type { Episode, OutboundClickEvent } from '../utils/external-play';
-import {
-  buildOutboundClickEvent,
-  CLIPBOARD_TIP,
-  isExternalEpisode,
-  platformLabel,
-  resolveOutboundTarget,
-} from '../utils/external-play';
+import { buildOutboundClickEvent, CLIPBOARD_TIP, isExternalEpisode, platformLabel, resolveOutboundTarget } from '../utils/external-play';
 
-/** 「前往收听」编排（不依赖 wx）：判定 → 副作用 → 上报一次 outbound_click */
+/** 「前往收听」编排（不依赖 wx）：判定 → 上报 → 副作用 */
 
 export interface EpisodeFlowDeps {
   setClipboard(data: string): void;
@@ -29,12 +23,12 @@ export function createEpisodeFlow(deps: EpisodeFlowDeps) {
     handleGoListen(episode: Episode): OutboundResult {
       const target = resolveOutboundTarget(episode.play);
       if (target.kind === 'unavailable') {
-        // 空外链：按钮是禁用态，点击不会进到这里；进来也只看提示，不产生任何网络动作
+        // 空外链：按钮为禁用态；进来也只提示，不产生任何网络动作
         deps.showToast({ title: target.tip, icon: 'none' });
         return { kind: 'unavailable', clipboard: null, tracked: false };
       }
 
-      // AC4：上报在分支之前、代码里只有这一处，两个可用分支都必然上报恰好一次
+      // AC4：上报在分支之前，全文件唯一一处，两个可用分支都必然恰好上报一次
       const kind = target.kind;
       deps.track(buildOutboundClickEvent(episode, kind));
 

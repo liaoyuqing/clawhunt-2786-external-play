@@ -238,6 +238,29 @@ describe('外链绝对地址的顺序判定（无路径 / 端口 / 查询串 / �
   });
 });
 
+describe('主机名 ASCII 白名单与小程序 path 的 query/hash 拒绝', () => {
+  it('小程序 path 带 query 一律拒绝', () => {
+    expect(safeMiniProgramTarget(DEMO_TARGET_APP_ID, '/pages/show?id=1')).toBeNull();
+    expect(resolveOutboundTarget({ ...EPISODE_WITH_APPID.play, target_path: '/pages/show?id=1' }).kind).toBe('clipboard');
+  });
+
+  it('小程序 path 带 hash 或反斜杠一律拒绝', () => {
+    expect(safeMiniProgramTarget(DEMO_TARGET_APP_ID, '/pages/show#top')).toBeNull();
+    expect(safeMiniProgramTarget(DEMO_TARGET_APP_ID, '/pages/show\\episode')).toBeNull();
+    expect(safeMiniProgramTarget(DEMO_TARGET_APP_ID, '/pages/show/episode')).not.toBeNull();
+  });
+
+  it('非 ASCII 主机名一律拒绝（同形字绕过）', () => {
+    expect(safeExternalUrl('https://例子.com/a')).toBeNull();
+    expect(resolveOutboundTarget({ ...EPISODE_WITHOUT_APPID.play, external_url: 'https://例子.com/a' })).toEqual({ kind: 'clipboard', url: 'https://例子.com/a' });
+  });
+
+  it('百分号编码主机名一律拒绝（编码绕过）', () => {
+    expect(safeExternalUrl('https://a%2ecom/b')).toBeNull();
+    expect(safeExternalUrl('https://a.com:8443/b')).toBe('https://a.com:8443/b');
+  });
+});
+
 describe('四态语义：非空外链一律可点击可上报，只有为空才不可收听', () => {
   function harness(play: Episode['play']) {
     const events: unknown[] = [];
