@@ -1,0 +1,20 @@
+# 匿名下载公开发布归档后的复跑实测输出
+# 来源：https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/refs/heads/main
+# 下载时刻的 main = 2bc583c2（该次提交之后仓库只追加过文档）
+# 解压目录：E:/Temp/pub2786f/clawhunt-2786-external-play-main
+
+$ npm ci --no-audit --no-fund
+EXIT=0
+
+$ npm test
+EXIT=0
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+
+$ npm run typecheck
+EXIT=0
+
+$ npm run selfcheck
+EXIT=0
+Tests  8 passed (8)
+OK selfcheck files=1 tests=8

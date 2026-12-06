@@ -13,7 +13,7 @@
 | `pages/list/` | 列表页：按钮文案与图标来自 `cardAction` |
 | `tests/ac.test.ts` | 只做 `import '../standalone/tests/ac.test'`，让根目录 `npm test` 复用同一份用例 |
 | `docs/screenshots/` | 微信开发者工具真实渲染截图 6 张（01–03 三态、04 列表、05 复制后、06 不可收听） |
-| `docs/checks/` | 实测日志：test / selfcheck / ac-states / published-artifact |
+| `docs/checks/` | 实测日志：test / selfcheck / ac-states / published-artifact（匿名下载归档后复跑） |
 
 ## 运行
 

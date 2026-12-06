@@ -1,4 +1,3 @@
-// pages/list/index.ts：external 卡片按钮「去收听」，点击只进节目页
 import { cardAction, handleCardAction, loadEpisodes, playerStore } from '../../core/index';
 Page({
   data: { cards: [] as any[] },
