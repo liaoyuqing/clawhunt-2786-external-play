@@ -1,7 +1,7 @@
 # 本机工程目录实测输出（npm ci / npm test / npm run typecheck）。
 # 命令、标准输出、标准错误与退出码均为原样记录，未做任何删改或替换。
 
-# captured 2026-12-06 17:14:46 on node v26.13.1 / npm 11.20.0
+# captured 2026-12-06 17:24:39 on node v26.13.1 / npm 11.20.0
 
 $ npm ci
 
@@ -37,15 +37,15 @@ At line:1 char:1
 
  RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo
 
- ✓ tests/ac2-clipboard.test.ts (5 tests) 2ms
- ✓ tests/ac3-list-no-play.test.ts (6 tests) 2ms
- ✓ tests/ac4-outbound-click.test.ts (10 tests) 4ms
- ✓ tests/external-play.test.ts (24 tests) 4ms
+ ✓ tests/ac3-list-no-play.test.ts (6 tests) 4ms
+ ✓ tests/ac2-clipboard.test.ts (5 tests) 7ms
+ ✓ tests/ac4-outbound-click.test.ts (10 tests) 8ms
+ ✓ tests/external-play.test.ts (24 tests) 9ms
 
  Test Files  4 passed (4)
       Tests  45 passed (45)
-   Start at  17:14:51
-   Duration  3.30s (transform 315ms, setup 0ms, collect 453ms, tests 13ms, environment 0ms, prepare 346ms)
+   Start at  17:24:45
+   Duration  7.56s (transform 297ms, setup 0ms, collect 475ms, tests 28ms, environment 1ms, prepare 542ms)
 EXIT=0
 
 $ npm run typecheck
