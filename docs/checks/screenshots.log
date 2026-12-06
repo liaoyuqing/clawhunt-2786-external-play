@@ -1,7 +1,8 @@
 # 微信开发者工具模拟器实拍截图清单（尺寸 + sha256 前 16 位 + JPEG 头尾）
 # 设备：iPhone 12 模拟器，视口 440x951；原始文件未做任何压缩或缩放
-01-external-with-appid.jpg size=26125 sha256=c3de61f2d20d7723 head=ffd8ffe0 tail=ffd9 jpeg=true
-02-external-without-appid.jpg size=24967 sha256=0434cc119fd6ac7c head=ffd8ffe0 tail=ffd9 jpeg=true
-03-external-without-url.jpg size=24495 sha256=8526d5ea4f119d17 head=ffd8ffe0 tail=ffd9 jpeg=true
-04-list-page.jpg size=28808 sha256=19c41f362f61336a head=ffd8ffe0 tail=ffd9 jpeg=true
-# files=4 allJpeg=true
+01-external-with-appid.jpg size=26125 w=440 h=951 sha256=c3de61f2d20d7723 head=ffd8ffe0 tail=ffd9 jpeg=true
+02-external-without-appid.jpg size=24967 w=440 h=951 sha256=0434cc119fd6ac7c head=ffd8ffe0 tail=ffd9 jpeg=true
+03-external-without-url.jpg size=24495 w=440 h=951 sha256=8526d5ea4f119d17 head=ffd8ffe0 tail=ffd9 jpeg=true
+04-list-page.jpg size=28808 w=440 h=951 sha256=19c41f362f61336a head=ffd8ffe0 tail=ffd9 jpeg=true
+# 实测尺寸：01-external-with-appid.jpg=440x951 02-external-without-appid.jpg=440x951 03-external-without-url.jpg=440x951 04-list-page.jpg=440x951
+# files=4 allJpeg=true expect=440x951 allMatch=true
