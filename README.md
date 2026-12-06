@@ -38,9 +38,10 @@ services/list-flow.ts     列表点击编排（external 只导航，不进播放
 services/episode-flow.ts  节目页「前往收听」编排（判定 → 副作用 → 上报）
 services/tracker.ts       outbound_click 埋点（内存队列 + send 注入）
 services/flow-types.ts    flow 层的依赖与结果类型
+mock/api.ts               页面唯一的取数入口（只读 fixture，不发任何 wx.request）
 mock/episodes.ts          接口桩数据：有 appId / 无 appId / 无外链 / 自有音频对照
-tests/                    vitest 单测（45 条，4 个文件）
-docs/checks/              测试与状态日志
+tests/                    vitest 单测（54 条，4 个文件）
+docs/checks/              测试与状态日志（test / clean-clone / published-artifact / ac-states）
 docs/screenshots/         微信开发者工具模拟器真机渲染截图
 ```
 
@@ -52,7 +53,9 @@ npm test        # vitest run
 npm run typecheck
 ```
 
-实测输出（`docs/checks/test.log`）：4 个测试文件 / 45 条用例全部通过，退出码 0；`tsc --noEmit` 退出码 0。
+实测输出（`docs/checks/test.log`）：4 个测试文件 / 54 条用例全部通过，退出码 0；`tsc --noEmit` 退出码 0。
+
+同一套命令还在两个互不相干的位置复跑过：干净克隆（`docs/checks/clean-clone.log`）与**匿名下载本仓库公开归档后解压**（`docs/checks/published-artifact.log`），两者都是 54 条通过、三个退出码全 0，说明仓库里的代码本身即可运行，不依赖任何本机残留文件。
 
 ## 微信开发者工具
 
@@ -79,8 +82,8 @@ npm run typecheck
 
 | 用途 | 本单实现 | 契约 |
 | --- | --- | --- |
-| 节目列表 | `mock/episodes.ts:fetchEpisodes` | `GET /api/v1/mini/podcast/episodes` → `{ items: Episode[] }` |
-| 节目详情 | `mock/episodes.ts:fetchEpisode` | `GET /api/v1/mini/podcast/episodes/{id}` → `Episode` |
+| 节目列表 | `mock/api.ts:listEpisodes`（读 `EPISODE_LIST`） | `GET /api/v1/mini/podcast/episodes` → `{ items: Episode[] }` |
+| 节目详情 | `mock/api.ts:getEpisode`（读 `fetchEpisode`） | `GET /api/v1/mini/podcast/episodes/{id}` → `Episode` |
 | 埋点上报 | `services/tracker.ts:createTracker` | `POST /api/v1/mini/events`，body 为 `outbound_click` 事件 |
 | 会员态 | 本单不涉及 | 由 S3-MINI（会员小程序 v1）提供 |
 
