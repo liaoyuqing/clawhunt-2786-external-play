@@ -6,5 +6,6 @@
   <button wx:if="{{unavailable}}" class="outbound__disabled" disabled>暂不可收听</button>
   <button wx:else class="outbound__btn" bindtap="handleGoListen"><t-icon name="sound" />前往收听</button>
 </view>
-<view class="chapters"><view wx:for="{{ep.chapters}}" wx:key="index" class="chapter"><text class="chapter__time">{{item[0]}}</text><text class="chapter__title">{{item[1]}}</text></view></view>
+<!-- 章节只展示时间点与标题：无 bindtap/catchtap，data-clickable 恒为 false -->
+<view class="chapters"><view wx:for="{{chapters}}" wx:key="time" class="chapter" data-clickable="{{item.clickable}}"><text class="chapter__time">{{item.time}}</text><text class="chapter__title">{{item.title}}</text></view></view>
 <text class="hint">章节仅作进度参考，外部托管节目不支持点击跳转。</text>

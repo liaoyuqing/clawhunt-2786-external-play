@@ -9,4 +9,3 @@ export const EPISODES = [
   mk('ep_1004', '招商业务的节奏感', P('13', '云听播客', null)),
   mk('ep_1005', '会员空间的知识库怎么长出来', P('', '声浪播客', APP)),
 ];
-export const BY: Record<string, (typeof EPISODES)[0]> = { with_appid: EPISODES[1], without_appid: EPISODES[2], without_url: EPISODES[3] };

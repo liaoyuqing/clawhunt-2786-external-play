@@ -1,18 +1,25 @@
 
  RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo
 
- ✓ tests/ac.test.ts > AC1 三态判定互不相同
- ✓ tests/ac.test.ts > AC1 自有音频走播放，脏外链一律 none
- ✓ tests/ac.test.ts > AC2 无 appId 复制内容等于 external_url
- ✓ tests/ac.test.ts > AC2 有 appId 跳小程序不碰剪贴板
- ✓ tests/ac.test.ts > AC3 external 卡片只进节目页
- ✓ tests/ac.test.ts > AC3 自有音频卡片走播放器不跳转
- ✓ tests/ac.test.ts > AC4 每次点击各上报一条
- ✓ tests/ac.test.ts > AC4 无外链点击仍上报 kind=none
+ ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId 跳小程序
+ ✓ tests/ac.test.ts > AC1 三种状态 > 无 appId 复制外链
+ ✓ tests/ac.test.ts > AC1 三种状态 > 无外链不可收听
+ ✓ tests/ac.test.ts > AC2 复制内容等于 external_url > 剪贴板逐字符相等
+ ✓ tests/ac.test.ts > AC3 external 不调全局播放器 > 只跳节目页
+ ✓ tests/ac.test.ts > AC3 external 不调全局播放器 > 卡片文案去收听
+ ✓ tests/ac.test.ts > AC4 每次点击上报 outbound_click > 三次点击三次上报
+ ✓ tests/ac.test.ts > AC4 每次点击上报 outbound_click > 跳小程序也逐次上报
+ ✓ tests/ac.test.ts > 章节不可点 > clickable 恒假且无回调
+ ✓ tests/ac.test.ts > 校验 > 拒越界端口/无 TLD/userinfo
+ ✓ tests/ac.test.ts > 校验 > appId 为 wx 加 16 位十六进制
+ ✓ tests/ac.test.ts > 校验 > 上报白名单为空即不发请求
 
  Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  03:02:00
-   Duration  7.36s (transform 96ms, setup 0ms, collect 108ms, tests 11ms, environment 0ms, prepare 224ms)
+      Tests  12 passed (12)
+   Start at  04:39:54
+   Duration  4.74s (transform 95ms, setup 0ms, collect 110ms, tests 14ms, environment 0ms, prepare 187ms)
 
 The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+--- chapters ---
+OK chapters taps=0 clickableAttr=true chars=229

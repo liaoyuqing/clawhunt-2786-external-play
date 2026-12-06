@@ -1,43 +1,44 @@
 # 会员空间 · 外部托管节目（小程序演示）
 
-微信原生 + TypeScript + TDesign。节目页在 `play.type = 'external'` 时隐藏主播放按钮，改出「前往收听」卡片：配置了目标 appId 与 path 时 `wx.navigateToMiniProgram`，否则复制外链并提示「链接已复制，可在浏览器或播客 App 中打开」；`external_url` 为空时按钮为禁用的「暂不可收听」。每次点击「前往收听」上报一条 `outbound_click`（无外链时 kind 为 `none` 也上报一次）。校验一律用规范化后的值，写剪贴板用的仍是下发的原始字符串，因此与 `external_url` 逐字相等。主机名按 ASCII 白名单校验，端口必须为 1–65535，非法一律降级为「暂不可收听」。列表页 external 卡片按钮为「去收听」，点击只进节目页，绝不调用全局播放器。章节列表只显示时间点与标题，不可点击。
+微信原生 + TypeScript + TDesign。节目页在 `play.type = 'external'` 时隐藏主播放按钮，改出「前往收听」卡片：配置了目标 appId 与 path 时 `wx.navigateToMiniProgram`，否则复制外链并提示「链接已复制，可在浏览器或播客 App 中打开」；`external_url` 为空时按钮为禁用的「暂不可收听」。每次点击「前往收听」上报一条 `outbound_click`（无外链时 kind 为 `none` 也上报一次）。校验一律用规范化后的值，写剪贴板用的仍是下发的原始字符串，因此与 `external_url` 逐字相等。主机名按 ASCII 白名单校验，端口必须为 1–65535，非法一律降级为「暂不可收听」。列表页 external 卡片按钮为「去收听」，点击只进节目页，绝不调用全局播放器。章节列表只显示时间点与标题：`chaptersView` 给每项 `clickable: false`，WXML 章节容器不含任何 `bindtap` / `catchtap`，`scripts/check-chapters.mjs` 静态断言 taps=0。
 
 ## 目录
 
 | 路径 | 说明 |
 | --- | --- |
-| `standalone/` | **可独立 npm test 的纯逻辑包**：`src/external-play.ts` 判定与动作、`src/fixtures.ts` 桩数据、`tests/ac.test.ts` 8 条用例，零 wx 依赖 |
+| `standalone/` | **可独立 npm test 的纯逻辑包**：`src/external-play.ts` 判定与动作、`src/fixtures.ts` 桩数据、`tests/ac.test.ts` 12 条用例，零 wx 依赖 |
 | `core/index.ts` | 小程序薄适配层：re-export standalone + `loadConfig` / `loadEpisodes` / `loadEpisode` / `playerStore` / `report` |
 | `core/injected.ts` | 构建期注入槽位，由 `npm run config:gen` 从环境变量生成，仓库内恒为空 |
 | `pages/episode/` | 节目页：`index.ts` 接线、`index.wxml` 卡片与章节、`index.wxss` |
 | `pages/list/` | 列表页：按钮文案与图标来自 `cardAction` |
 | `tests/ac.test.ts` | 只做 `import '../standalone/tests/ac.test'`，让根目录 `npm test` 复用同一份用例 |
-| `docs/screenshots/` | 微信开发者工具真实渲染截图 6 张（01–03 三态、04 列表、05 复制后、06 不可收听） |
+| `docs/screenshots/` | 微信开发者工具真实渲染截图 4 张：01 有 appId、02 无 appId、03 无外链、04 列表页 |
 | `docs/checks/` | 实测日志：test / selfcheck / ac-states / published-artifact（匿名下载归档后复跑） |
 
 ## 运行
 
 ```bash
-npm ci && npm test     # vitest：8 passed
+npm ci && npm test     # vitest：12 passed
 npm run typecheck      # tsc --noEmit：无输出
-npm run selfcheck      # 离线自检，写 docs/checks/selfcheck.log
+npm run selfcheck      # vitest + check-chapters，写 docs/checks/selfcheck.log
 npm run test:standalone # 只跑 standalone（不依赖仓库其余文件）
 ```
 
-`standalone/` 可单独拷出：`cd standalone && npm install && npm test` → 8 passed。
+`standalone/` 可单独拷出：`cd standalone && npm install && npm test` → 12 passed。
 
 ## 接口与配置
 
 接口先用 mock：`standalone/src/fixtures.ts` 的 `EPISODES` 是虚构桩数据（`ep_1001` 自有音频、`ep_1003` 有 appId、`ep_1004` 无 appId、`ep_1005` 无外链），不含任何真实密钥。
 
-配置只从环境变量读取，代码里不写死：
+配置只从宿主 ext config 或构建期注入常量读取，代码里不写死、运行期不读 `process.env`：
 
 | 变量 | 用途 | 缺省行为 |
 | --- | --- | --- |
 | `MINI_APP_ID` | 跳转目标小程序 appId（须 `wx` + 16 位十六进制） | 不跳转，退化为复制外链 |
 | `MINI_EVENT_ENDPOINT` | `outbound_click` 上报地址（须 https、≤512 字节） | 只落本地队列，不发请求 |
+| `MINI_EVENT_ENDPOINT_HOSTS` | 上报端点主机白名单（逗号分隔） | 空即不上报任何请求 |
 
-注入链路：宿主 ext config（`mini_app_id` / `event_endpoint`）→ 构建期注入常量 → 空配置。运行期不读 `process.env`；不合法值一律按未配置处理。
+注入链路：宿主 ext config（`mini_app_id` / `event_endpoint` / `event_endpoint_hosts`）→ 构建期注入常量（`core/injected.ts`）→ 空配置。端点除 https 合法外还须落在主机白名单内，白名单为空时一个请求都不发。
 
 ## 说明
 

@@ -85,13 +85,13 @@
   flex-shrink: 0;
 }
 
-.card__action-text {
+.card__action text {
   margin-top: 6rpx;
   font-size: 22rpx;
   color: #0052d9;
 }
 
-.card__action--listen .card__action-text {
+.card__action--sound text {
   color: #00a870;
 }
 

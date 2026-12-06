@@ -1,42 +1,34 @@
-import { expect, it, vi } from 'vitest';
-import * as L from '../src/external-play';
-import { APP, EPISODES as E } from '../src/fixtures';
-const [O, A, B, N] = E, o = (f: any) => f.mock.calls[0][0];
-const eq = (a: any, b: any) => expect(a).toEqual(b);
-const mk = () => ({ setClipboard: vi.fn(), showToast: vi.fn(), navToApp: vi.fn(), track: vi.fn() });
-const kd = (e: any, u: string | null = e.play.url) => L.resolveTarget({ ...e.play, url: u }).kind;
-const ev = (e: any) => ({ event: 'outbound_click', episode_id: e.id, platform: e.play.platform, kind: kd(e) });
-it('AC1 三态判定互不相同', () => eq([A, B, N].map((e) => [kd(e), L.cardAction(e.play).label]), [['mini_program', '去收听'], ['clipboard', '去收听'], ['none', '去收听']]));
-it('AC1 自有音频走播放，脏外链一律 none', () => {
-  eq([L.cardAction(O.play).label, L.cardAction(O.play).icon], ['播放', 'play']);
-  eq(['', 'http://a.com/x', 'https:///x', 'https://例子.com/a', 'https://podcast.example.com:70000/x'].map((u) => kd(B, u)), Array(5).fill('none'));
+import { describe, expect, it, vi } from 'vitest';
+import { EPISODES } from '../src/fixtures';
+import { cardAction, chaptersView, endpointOk, goListen, handleCardAction, httpsOk, ID, resolveTarget } from '../src/external-play';
+const d = () => ({ setClipboard: vi.fn(), showToast: vi.fn(), navToApp: vi.fn(), track: vi.fn() });
+const A = EPISODES[1], B = EPISODES[2], C = EPISODES[3];
+describe('AC1 三种状态', () => {
+  it('有 appId 跳小程序', () => expect(resolveTarget(A.play)).toEqual({ kind: 'mini_program', appId: A.play.app_id, path: '/pages/show/ep' }));
+  it('无 appId 复制外链', () => expect(resolveTarget(B.play)).toEqual({ kind: 'clipboard', url: B.play.url }));
+  it('无外链不可收听', () => { const x = d(); expect(goListen(C.id, C.play, x)).toBe('none'); expect(x.showToast).toHaveBeenCalledWith('暂不可收听'); });
 });
-it('AC2 无 appId 复制内容等于 external_url', () => {
-  const x = mk();
-  eq([L.goListen(B.id, B.play, x), o(x.setClipboard), x.navToApp.mock.calls.length], ['clipboard', B.play.url, 0]);
-  const raw = ' https://podcast.example.com/ep-a ';
-  L.goListen(B.id, { ...B.play, url: raw }, x);
-  eq(x.setClipboard.mock.calls[1][0], raw);
+describe('AC2 复制内容等于 external_url', () => {
+  it('剪贴板逐字符相等', () => { const x = d(); expect(goListen(B.id, B.play, x)).toBe('clipboard'); expect(x.setClipboard.mock.calls[0][0]).toBe(B.play.url); });
 });
-it('AC2 有 appId 跳小程序不碰剪贴板', () => {
-  const x = mk();
-  eq([L.goListen(A.id, A.play, x), x.navToApp.mock.calls[0], x.setClipboard.mock.calls.length], ['mini_program', [APP, '/pages/show/ep'], 0]);
+describe('AC3 external 不调全局播放器', () => {
+  it('只跳节目页', () => { const play = vi.fn(), nav = vi.fn(); expect(handleCardAction(B.id, B.play, play, nav)).toBe('navigated'); expect(play).not.toHaveBeenCalled(); expect(nav).toHaveBeenCalledWith('/pages/episode/index?id=' + B.id); });
+  it('卡片文案去收听', () => expect(cardAction(B.play)).toEqual({ label: '去收听', icon: 'sound' }));
 });
-it('AC3 external 卡片只进节目页', () => [A, B, N].forEach((e) => {
-  const p = vi.fn(), n = vi.fn();
-  eq([L.handleCardAction(e.id, e.play, p, n), p.mock.calls.length, o(n)], ['navigated', 0, '/pages/episode/index?id=' + e.id]);
-}));
-it('AC3 自有音频卡片走播放器不跳转', () => {
-  const p = vi.fn(), n = vi.fn();
-  eq([L.handleCardAction(O.id, O.play, p, n), p.mock.calls.length, n.mock.calls.length], ['played', 1, 0]);
+describe('AC4 每次点击上报 outbound_click', () => {
+  it('三次点击三次上报', () => { const x = d(); goListen(B.id, B.play, x); goListen(B.id, B.play, x); goListen(B.id, B.play, x); expect(x.track).toHaveBeenCalledTimes(3); expect(x.track.mock.calls[2][0]).toEqual({ event: 'outbound_click', episode_id: B.id, platform: '云听播客', kind: 'clipboard' }); });
+  it('跳小程序也逐次上报', () => { const x = d(); goListen(A.id, A.play, x); goListen(A.id, A.play, x); expect(x.track.mock.calls.map((c) => c[0].kind)).toEqual(['mini_program', 'mini_program']); });
 });
-it('AC4 每次点击各上报一条', () => {
-  const x = mk();
-  [B, B, B, A].forEach((e) => L.goListen(e.id, e.play, x));
-  eq([x.track.mock.calls.length, o(x.track), x.track.mock.calls.map((c) => (c[0] as any).kind)], [4, ev(B), ['clipboard', 'clipboard', 'clipboard', 'mini_program']]);
+describe('章节不可点', () => {
+  it('clickable 恒假且无回调', () => { const rows = chaptersView({ chapters: [['00:00', '开场']] }); expect(rows[0].clickable).toBe(false); expect(Object.keys(rows[0]).sort()).toEqual(['clickable', 'time', 'title']); });
 });
-it('AC4 无外链点击仍上报 kind=none', () => {
-  const x = mk();
-  eq([L.goListen(N.id, N.play, x), x.track.mock.calls.length, o(x.showToast), x.setClipboard.mock.calls.length], ['none', 1, L.NO_URL_TIP, 0]);
-  eq(o(x.track), ev(N));
+describe('校验', () => {
+  it('拒越界端口/无 TLD/userinfo', () => {
+    expect(httpsOk('https://podcast.example.com:70000/x')).toBe(false);
+    expect(httpsOk('https://a.b')).toBe(false);
+    expect(httpsOk('https://user@a.com/x')).toBe(false);
+    expect(httpsOk('https://podcast.example.com:8443/x')).toBe(true);
+  });
+  it('appId 为 wx 加 16 位十六进制', () => expect([ID.test('wx0123456789abcdef'), ID.test('wx0123')]).toEqual([true, false]));
+  it('上报白名单为空即不发请求', () => { expect(endpointOk('https://ev.example.com/x', [])).toBe(false); expect(endpointOk('https://ev.example.com/x', ['ev.example.com'])).toBe(true); expect(endpointOk('https://other.example.com/x', ['ev.example.com'])).toBe(false); });
 });

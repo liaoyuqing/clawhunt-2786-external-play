@@ -1,12 +1,27 @@
-# 本机工程目录实测（npm ci / npm test / npm run typecheck / npm run selfcheck）
-$ npm ci --no-audit --no-fund   EXIT=0
-added 47 packages in 8s
-$ npm test   EXIT=0
- ✓ tests/ac.test.ts (8 tests) 9ms
+﻿# 本机仓库根实测（npm ci / npm test / npx tsc --noEmit / node scripts/selfcheck.mjs）
+# 逐条粘贴真实输出尾部与退出码；用例共 12 条
+
+$ npm ci --no-audit --no-fund
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+EXIT=0
+
+$ npm test
+
  Test Files  1 passed (1)
-      Tests  8 passed (8)
-$ npx tsc --noEmit   EXIT=0
+      Tests  12 passed (12)
+   Start at  04:39:44
+   Duration  4.58s (transform 87ms, setup 0ms, collect 99ms, tests 14ms, environment 0ms, prepare 193ms)
+
+EXIT=0
+
+$ npx tsc --noEmit
 (无输出)
-$ node scripts/selfcheck.mjs   EXIT=0
-Tests  8 passed (8)
-OK selfcheck files=1 tests=8
+EXIT=0
+
+$ node scripts/selfcheck.mjs
+Test Files  1 passed (1)
+Tests  12 passed (12)
+OK chapters taps=0 clickableAttr=true chars=229
+OK selfcheck vitest=0 chapters=0
+EXIT=0

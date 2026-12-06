@@ -1,14 +1,12 @@
-import { goListen, isExternal, loadEpisode, platformName, playerStore, report, resolveTarget } from '../../core/index';
+import { chaptersView, goListen, isExternal, loadEpisode, platformName, playerStore, report, resolveTarget } from '../../core/index';
 const api = { setClipboard: (d: string) => wx.setClipboardData({ data: d }), showToast: (t: string) => wx.showToast({ title: t, icon: 'none' }), navToApp: (a: string, p: string) => wx.navigateToMiniProgram({ appId: a, path: p }), track: (e: object) => report(e) };
 Page({
-  data: { ep: {} as any, isExternal: false, platform: '', unavailable: false },
+  data: { ep: {} as any, isExternal: false, platform: '', unavailable: false, chapters: [] as any[] },
   onLoad(q: Record<string, string>) {
-    const env = wx.getAccountInfoSync().miniProgram.envVersion || 'develop';
-    const ep = loadEpisode(String(q.id || ''), String(q.scenario || ''), env);
+    const ep = loadEpisode(String(q.id || ''));
     if (!ep) return;
-    const x = isExternal(ep.play);
-    this.setData({ ep, isExternal: x, platform: platformName(ep.play), unavailable: x && resolveTarget(ep.play).kind === 'none' });
+    this.setData({ ep, isExternal: isExternal(ep.play), platform: platformName(ep.play), unavailable: isExternal(ep.play) && resolveTarget(ep.play).kind === 'none', chapters: chaptersView(ep) });
   },
   handleGoListen() { goListen(this.data.ep.id, this.data.ep.play, api); },
-  handlePlayAudio() { const e = this.data.ep; if (!isExternal(e.play)) playerStore.play(e); },
+  handlePlayAudio() { if (!this.data.isExternal) playerStore.play(this.data.ep); },
 });
