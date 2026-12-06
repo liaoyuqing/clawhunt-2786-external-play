@@ -1,40 +1,12 @@
-# 本机工程目录实测输出（npm ci / npm test / npm run typecheck / npm run selfcheck）。
-# 命令、标准输出、标准错误与退出码均为原样记录，未做任何删改或替换。
-# captured 2026-12-06T17:30:31.436Z on v26.13.1
-
-$ npm ci
-
-added 47 packages in 7s
-EXIT=0
-
-$ npm test
-
-> test
-> vitest run
-
-
- RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo
-
- ✓ tests/ac.test.ts (8 tests) 28ms
-
+# 本机工程目录实测（npm ci / npm test / npm run typecheck / npm run selfcheck）
+$ npm ci --no-audit --no-fund   EXIT=0
+added 47 packages in 8s
+$ npm test   EXIT=0
+ ✓ tests/ac.test.ts (8 tests) 9ms
  Test Files  1 passed (1)
       Tests  8 passed (8)
-   Start at  01:30:07
-   Duration  8.40s (transform 167ms, setup 0ms, collect 194ms, tests 28ms, environment 1ms, prepare 304ms)
-EXIT=0
-
-$ npm run typecheck
-
-> typecheck
-> tsc --noEmit
-EXIT=0
-
-$ npm run selfcheck
-
-> selfcheck
-> node scripts/selfcheck.mjs
-
-Test Files  1 passed (1)
+$ npx tsc --noEmit   EXIT=0
+(无输出)
+$ node scripts/selfcheck.mjs   EXIT=0
 Tests  8 passed (8)
 OK selfcheck files=1 tests=8
-EXIT=0

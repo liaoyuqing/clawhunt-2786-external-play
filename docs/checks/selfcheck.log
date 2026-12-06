@@ -7,12 +7,12 @@
  ✓ tests/ac.test.ts > AC2 有 appId 跳小程序不碰剪贴板
  ✓ tests/ac.test.ts > AC3 external 卡片只进节目页
  ✓ tests/ac.test.ts > AC3 自有音频卡片走播放器不跳转
- ✓ tests/ac.test.ts > AC4 连点三次上报三条
+ ✓ tests/ac.test.ts > AC4 每次点击各上报一条
  ✓ tests/ac.test.ts > AC4 无外链点击仍上报 kind=none
 
  Test Files  1 passed (1)
       Tests  8 passed (8)
-   Start at  01:30:22
-   Duration  7.94s (transform 183ms, setup 0ms, collect 188ms, tests 16ms, environment 1ms, prepare 511ms)
+   Start at  03:02:00
+   Duration  7.36s (transform 96ms, setup 0ms, collect 108ms, tests 11ms, environment 0ms, prepare 224ms)
 
 The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.

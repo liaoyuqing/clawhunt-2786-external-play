@@ -3,14 +3,14 @@ export type Target = { kind: 'none' | 'clipboard' | 'mini_program'; appId?: stri
 export type Deps = { setClipboard(u: string): void; showToast(t: string): void; navToApp(a: string, p: string): void; track(e: object): void };
 export const NO_URL_TIP = '暂不可收听', COPIED_TIP = '链接已复制，可在浏览器或播客 App 中打开';
 export const ID = /^wx[0-9a-f]{16}$/i, PATH = /^\/[\w-]+(\/[\w-]+)*$/, BAD = /[\s\u0000-\u001f\u007f]/;
-const HOST = /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/, s = (v: string | null) => (v ?? '').replace(/^\s+|\s+$/g, '');
+const DOM = /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/, s = (v: string | null) => (v ?? '').replace(/^\s+|\s+$/g, '');
 export const isExternal = (p: Play) => p.type === 'external';
 export const platformName = (p: Play) => s(p.platform) || '合作平台';
 export function httpsOk(v: string) {
   if (v.length > 512 || v.slice(0, 8) !== 'https://' || BAD.test(v)) return false;
   const a = v.slice(8).split(/[/?#]/)[0], i = a.lastIndexOf(':');
   if (i >= 0 && (!/^[1-9]\d{0,4}$/.test(a.slice(i + 1)) || +a.slice(i + 1) > 65535)) return false;
-  return HOST.test(i < 0 ? a : a.slice(0, i));
+  return DOM.test(i < 0 ? a : a.slice(0, i));
 }
 export function resolveTarget(p: Play): Target {
   const u = s(p.url), a = s(p.app_id), t = s(p.path);
