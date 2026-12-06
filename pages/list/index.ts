@@ -1,6 +1,6 @@
 import { createListFlow } from '../../services/list-flow';
 import { playerStore } from '../../services/player';
-import { fetchEpisodes } from '../../mock/episodes';
+import { listEpisodes } from '../../mock/api';
 import type { Episode } from '../../utils/external-play';
 import { formatDuration, resolveListCardAction, type ListCardView } from '../../utils/list-card';
 import { resolveMiniPlayer } from '../../utils/mini-player';
@@ -25,7 +25,7 @@ Page({
   },
 
   loadCards() {
-    const episodes: Episode[] = fetchEpisodes();
+    const episodes: Episode[] = listEpisodes();
     const cards: ListCard[] = episodes.map((episode) => {
       const action = resolveListCardAction(episode);
       return {
@@ -50,7 +50,7 @@ Page({
 
   handleCardTap(event: WechatMiniprogram.BaseEvent) {
     const id = String(event.currentTarget.dataset.id || '');
-    const episode = fetchEpisodes().filter((item) => item.id === id)[0];
+    const episode = listEpisodes().filter((item) => item.id === id)[0];
     if (!episode) return;
 
     const flow = createListFlow({

@@ -7,7 +7,7 @@ import {
   resolveOutboundTarget,
 } from '../utils/external-play';
 
-/** 节目页「前往收听」编排（不依赖 wx）：判定分支 → 副作用 → 上报一次 outbound_click */
+/** 「前往收听」编排（不依赖 wx）：判定 → 副作用 → 上报一次 outbound_click */
 
 export interface EpisodeFlowDeps {
   setClipboard(data: string): void;
@@ -18,9 +18,9 @@ export interface EpisodeFlowDeps {
 
 export interface OutboundResult {
   kind: 'mini_program' | 'clipboard' | 'unavailable';
-  /** 复制到剪贴板的内容，仅 clipboard 分支有值 */
+  /** 仅 clipboard 分支有值 */
   clipboard: string | null;
-  /** 本次是否上报了 outbound_click */
+  /** 本次是否已上报 */
   tracked: boolean;
 }
 
@@ -48,12 +48,12 @@ export function createEpisodeFlow(deps: EpisodeFlowDeps) {
       return { kind: 'clipboard', clipboard: target.url, tracked: true };
     },
 
-    /** 节目页顶部：是否渲染主播放按钮（外部托管隐藏） */
+    /** 外部托管隐藏主播放按钮 */
     showsPlayButton(episode: Episode): boolean {
       return !isExternalEpisode(episode);
     },
 
-    /** 节目页顶部：是否渲染「前往收听」卡片 */
+    /** 是否渲染「前往收听」卡片 */
     showsOutboundCard(episode: Episode): boolean {
       return isExternalEpisode(episode);
     },

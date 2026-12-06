@@ -3,21 +3,21 @@
 export type PlayType = 'audio' | 'external';
 
 export interface EpisodePlay {
-  /** audio = 平台自有音频；external = 由合作平台托管，本平台不提供音源 */
+  /** audio=自有音频；external=合作平台托管，本平台不提供音源 */
   type: PlayType;
   audio_url: string | null;
-  /** 合作平台的收听外链，可能为空 */
+  /** 合作平台收听外链，可空 */
   external_url: string | null;
-  /** 托管平台展示名（如「声浪播客」）与稳定标识 */
+  /** 托管平台展示名与稳定标识 */
   external_platform: string | null;
   external_platform_key: string | null;
-  /** 目标小程序 appId 与页面路径（可空） */
+  /** 目标小程序 appId 与 path，可空 */
   target_mini_app_id: string | null;
   target_path: string | null;
 }
 
 export interface Chapter {
-  /** 起始秒数 */
+  /** 起始秒 */
   start_seconds: number;
   title: string;
 }
@@ -51,27 +51,34 @@ function trimmed(value: string | null): string {
   return value === null || value === undefined ? '' : value.trim();
 }
 
-/**
- * 外链只放行 https 绝对地址。
- * 目的：防止把 javascript: 伪协议、控制字符、超长字符串复制进剪贴板或交给下游。
- */
-const EXTERNAL_URL_PATTERN = /^https:[/][/][^\s/?#]+(?:[/][^\s]*)?$/i;
+/** 外链只放行 https：顺序判定，不用带可选组的正则 */
+const HTTPS_PREFIX = 'https://';
 
-/** 目标小程序 appId 必须是 wx + 16 位十六进制 */
+/** 空白与控制字符一律拒绝 */
+const WHITESPACE_OR_CONTROL = /[\s\u0000-\u001f\u007f]/;
+
+/** appId 必须 wx + 16 位十六进制 */
 const MINI_APP_ID_PATTERN = /^wx[0-9a-f]{16}$/i;
 
-/** 目标小程序 path 必须是 / 开头的安全分段路径，不允许 .. 与控制字符 */
+/** path 必须 / 开头且不含 .. */
 const MINI_APP_PATH_PATTERN = /^\/[A-Za-z0-9_\-.]+(?:\/[A-Za-z0-9_\-]+)*$/;
 
-/** 控制字符（ASCII C0 与 DEL），一律拒绝 */
-const CONTROL_CHAR_PATTERN = /[\u0000-\u001f\u007f]/;
-
-/** 只放行 https 绝对地址；空值、超长、含控制字符、非 https 一律视为不可用 */
+/** 只放行 https：空/超长 → 空白或控制字符 → 前缀 → 主机名 */
 export function safeExternalUrl(value: string | null): string | null {
   const raw = trimmed(value);
+  // 1. 空值或超长
   if (raw.length === 0 || raw.length > 512) return null;
-  if (CONTROL_CHAR_PATTERN.test(raw)) return null;
-  return EXTERNAL_URL_PATTERN.test(raw) ? raw : null;
+  // 2. 含空白或控制字符
+  if (WHITESPACE_OR_CONTROL.test(raw)) return null;
+  // 3. 必须以 https:// 开头（忽略大小写）
+  if (raw.slice(0, HTTPS_PREFIX.length).toLowerCase() !== HTTPS_PREFIX) return null;
+  // 4. 切出主机名：到第一个 / ? # 为止
+  const rest = raw.slice(HTTPS_PREFIX.length);
+  const cut = rest.search(/[/?#]/);
+  const host = cut === -1 ? rest : rest.slice(0, cut);
+  // 5. 主机名不能为空（切断后天然不含 / ? #）
+  if (host.length === 0) return null;
+  return raw;
 }
 
 /**
@@ -96,12 +103,12 @@ export function safeMiniProgramTarget(
   return { appId: id, path: p };
 }
 
-/** 外链是否可用：非空、https、无控制字符、长度合规 */
+/** 外链是否可用 */
 export function hasExternalUrl(play: EpisodePlay): boolean {
   return safeExternalUrl(play.external_url) !== null;
 }
 
-/** 「前往收听」的三种目标分支，优先级：无外链 → 小程序跳转 → 复制链接 */
+/** 三分支：无外链 → 小程序 → 复制链接 */
 export function resolveOutboundTarget(play: EpisodePlay): OutboundTarget {
   // 外链先过安全校验：非 https、空、超长、含控制字符一律按不可用处理
   const url = safeExternalUrl(play.external_url);
@@ -116,13 +123,13 @@ export function resolveOutboundTarget(play: EpisodePlay): OutboundTarget {
   return { kind: 'clipboard', url };
 }
 
-/** 卡片展示的托管平台名，空值回落到通用文案 */
+/** 托管平台名，空值回落 */
 export function platformLabel(play: EpisodePlay): string {
   const name = trimmed(play.external_platform);
   return name.length > 0 ? name : DEFAULT_PLATFORM_NAME;
 }
 
-/** 章节只展示时间点与标题，不提供点击跳转；时间点格式 mm:ss 或 h:mm:ss */
+/** 章节时间点，mm:ss 或 h:mm:ss */
 export function formatChapterTimestamp(seconds: number): string {
   const safe = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
   const h = Math.floor(safe / 3600);
@@ -140,7 +147,7 @@ export interface OutboundClickEvent {
   outbound_kind: 'mini_program' | 'clipboard';
 }
 
-/** outbound_click 载荷：episode_id 与 platform 必填（AC4） */
+/** outbound_click 载荷（AC4） */
 export function buildOutboundClickEvent(episode: Episode, kind: 'mini_program' | 'clipboard'): OutboundClickEvent {
   return {
     event: 'outbound_click',

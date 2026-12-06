@@ -1,12 +1,7 @@
 import { createEpisodeFlow } from '../../services/episode-flow';
 import { playerStore } from '../../services/player';
 import { createTracker, OUTBOUND_QUEUE_MAX } from '../../services/tracker';
-import {
-  fetchEpisode,
-  isDemoScenario,
-  episodeForScenario,
-  type DemoScenario,
-} from '../../mock/episodes';
+import { getEpisode, getEpisodeForDemo } from '../../mock/api';
 import type { Episode } from '../../utils/external-play';
 import {
   CLIPBOARD_TIP,
@@ -47,11 +42,6 @@ const tracker = createTracker({
   },
 });
 
-function resolveEpisode(id: string, scenario: string): Episode | null {
-  if (isDemoScenario(scenario)) return episodeForScenario(scenario);
-  return fetchEpisode(id);
-}
-
 Page({
   data: {
     episode: null as Episode | null,
@@ -68,12 +58,24 @@ Page({
   onLoad(query: Record<string, string | undefined>) {
     const scenario = String((query && query.scenario) || '');
     const id = String((query && query.id) || '');
-    const episode = resolveEpisode(id, scenario);
+    // 数据只经 mock 层取，不发真实请求；release 环境忽略 scenario 演示参数
+    const envVersion = this.currentEnvVersion();
+    const episode = getEpisodeForDemo(id, scenario, envVersion) || getEpisode(id);
     if (!episode) {
       wx.showToast({ title: '节目不存在', icon: 'none' });
       return;
     }
     this.renderEpisode(episode);
+  },
+
+  /** 当前小程序环境版本；取不到时按 develop 处理（仅影响演示参数是否生效） */
+  currentEnvVersion(): string {
+    try {
+      const info = wx.getAccountInfoSync();
+      return String((info && info.miniProgram && info.miniProgram.envVersion) || 'develop');
+    } catch (err) {
+      return 'develop';
+    }
   },
 
   onShow() {

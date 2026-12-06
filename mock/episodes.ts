@@ -142,3 +142,25 @@ export function fetchEpisode(id: string): Episode | null {
   }
   return null;
 }
+
+/**
+ * 按 id 取节目；scenario 只是演示入口。
+ *
+ * 安全约束：envVersion === 'release'（正式发布）时**完全忽略 scenario**，
+ * 只按 id 返回 fixture，避免演示参数作为隐藏 debug 状态进入生产。
+ * 非 release 环境（develop / trial）下 scenario 命中三态之一时才用它覆盖，
+ * 供本地取证与联调使用。
+ */
+export function resolveEpisode(
+  id: string,
+  scenario: string,
+  envVersion: string,
+): Episode | null {
+  if (envVersion === 'release') {
+    return fetchEpisode(id);
+  }
+  if (isDemoScenario(scenario)) {
+    return episodeForScenario(scenario);
+  }
+  return fetchEpisode(id);
+}

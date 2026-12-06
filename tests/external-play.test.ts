@@ -15,7 +15,8 @@ import { createListFlow } from '../services/list-flow';
 import { createPlayerStore } from '../services/player';
 import { formatDuration, resolveListCardAction } from '../utils/list-card';
 import { resolveMiniPlayer } from '../utils/mini-player';
-import { EPISODE_OWN_AUDIO, EPISODE_WITH_APPID, EPISODE_WITHOUT_APPID, EPISODE_WITHOUT_URL } from '../mock/episodes';
+import { EPISODE_OWN_AUDIO, EPISODE_WITH_APPID, EPISODE_WITHOUT_APPID, EPISODE_WITHOUT_URL, resolveEpisode } from '../mock/episodes';
+import * as mockApi from '../mock/api';
 import type { Episode } from '../utils/external-play';
 
 function noopFlow() {
@@ -193,5 +194,62 @@ describe('外链与小程序参数输入校验', () => {
       path: '/pages/show/episode',
     });
     expect(resolveOutboundTarget(EPISODE_WITH_APPID.play).kind).toBe('mini_program');
+  });
+});
+
+describe('外链绝对地址的顺序判定（无路径 / 端口 / 查询串 / 非法形态）', () => {
+  it('https://example.com 这种无路径绝对地址判为可用', () => {
+    expect(safeExternalUrl('https://example.com')).toBe('https://example.com');
+    const play = { ...EPISODE_WITHOUT_APPID.play, external_url: 'https://example.com' };
+    expect(resolveOutboundTarget(play).kind).toBe('clipboard');
+  });
+
+  it('https://example.com/ 带尾斜杠同样可用', () => {
+    expect(safeExternalUrl('https://example.com/')).toBe('https://example.com/');
+  });
+
+  it('https://example.com:8443/p?q=1 带端口与查询串可用', () => {
+    expect(safeExternalUrl('https://example.com:8443/p?q=1')).toBe('https://example.com:8443/p?q=1');
+  });
+
+  it('https:// 无主机名判为不可用', () => {
+    expect(safeExternalUrl('https://')).toBeNull();
+    expect(safeExternalUrl('https:///path')).toBeNull();
+  });
+
+  it('https://a b 含空格判为不可用', () => {
+    expect(safeExternalUrl('https://a b')).toBeNull();
+    expect(safeExternalUrl('https://a\tb')).toBeNull();
+    expect(safeExternalUrl('https://a\nb')).toBeNull();
+  });
+
+  it('HTTP:// 大写协议按小写比对后仍判为不可用（只放行 https）', () => {
+    expect(safeExternalUrl('HTTP://example.com')).toBeNull();
+    expect(safeExternalUrl('http://example.com')).toBeNull();
+    expect(safeExternalUrl('javascript:alert(1)')).toBeNull();
+  });
+});
+
+describe('接口桩层（mock）与发布环境保护', () => {
+  it('release 下 scenario=with_appid 被忽略，仍按 id 返回', () => {
+    const episode = resolveEpisode('ep_1004', 'with_appid', 'release');
+    expect(episode?.id).toBe('ep_1004');
+    expect(episode?.play.target_mini_app_id).toBeNull();
+  });
+
+  it('非 release 环境才允许 scenario 覆盖', () => {
+    expect(resolveEpisode('ep_1004', 'with_appid', 'develop')?.id).toBe('ep_1003');
+    expect(resolveEpisode('ep_1004', '', 'develop')?.id).toBe('ep_1004');
+  });
+
+  it('mock 层不产生任何网络调用', () => {
+    // mock/api.ts 只导出纯函数，没有任何网络 API 出口
+    expect(Object.keys(mockApi).sort()).toEqual(['MOCK_TRANSPORT', 'getEpisode', 'getEpisodeForDemo', 'listEpisodes']);
+    expect(mockApi.MOCK_TRANSPORT).toBe('fixture-only');
+    for (const fn of Object.values(mockApi)) {
+      if (typeof fn === 'function') {
+        expect(fn.length).toBeLessThanOrEqual(3);
+      }
+    }
   });
 });
