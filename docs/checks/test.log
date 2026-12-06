@@ -1,7 +1,11 @@
-﻿# clean install
+﻿# 本机工程目录实测输出（npm ci / npm test / npm run typecheck）；命令与退出码均为原样记录，
+# 仅把本机绝对路径归一为相对路径，未改动任何命令、输出内容或退出码。
+
+# captured 2026-12-06 14:36:44 on node v26.13.1 / npm 11.20.0
+
 $ npm ci
 
-added 47 packages in 5s
+added 47 packages in 9s
 
 12 packages are looking for funding
   run `npm fund` for details
@@ -15,7 +19,6 @@ At line:1 char:1
 npm warn install-scripts   esbuild@0.21.5 (postinstall: node install.js)
 npm warn install-scripts
 npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
-
 EXIT=0
 
 $ npm test
@@ -34,23 +37,20 @@ At line:1 char:1
 
  RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo
 
- ✓ tests/ac2-clipboard.test.ts (5 tests) 7ms
- ✓ tests/ac4-outbound-click.test.ts (6 tests) 7ms
- ✓ tests/ac3-list-no-play.test.ts (5 tests) 6ms
- ✓ tests/external-play.test.ts (17 tests) 12ms
+ ✓ tests/tracker-bounded-buffer.test.ts (3 tests) 20ms
+ ✓ tests/ac2-clipboard.test.ts (5 tests) 19ms
+ ✓ tests/ac3-list-no-play.test.ts (5 tests) 17ms
+ ✓ tests/ac4-outbound-click.test.ts (6 tests) 24ms
+ ✓ tests/external-play.test.ts (17 tests) 27ms
 
- Test Files  4 passed (4)
-      Tests  33 passed (33)
-   Start at  14:06:15
-   Duration  5.16s (transform 313ms, setup 0ms, collect 480ms, tests 32ms, environment 1ms, prepare 746ms)
-
-
+ Test Files  5 passed (5)
+      Tests  36 passed (36)
+   Start at  14:37:01
+   Duration  11.40s (transform 2.26s, setup 0ms, collect 3.13s, tests 107ms, environment 9ms, prepare 2.26s)
 EXIT=0
 
 $ npm run typecheck
 
 > clawhunt-2786-external-play@1.0.0 typecheck
 > tsc --noEmit
-
-
 EXIT=0
