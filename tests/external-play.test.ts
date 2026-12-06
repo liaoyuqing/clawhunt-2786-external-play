@@ -175,6 +175,12 @@ describe('外链与小程序参数输入校验', () => {
     });
   });
 
+  it('path 以 / 结尾时退回复制外链（小程序 path 不能以斜杠结尾）', () => {
+    const play = { ...EPISODE_WITH_APPID.play, target_path: '/pages/show/' };
+    expect(safeMiniProgramTarget(play.target_mini_app_id, play.target_path)).toBeNull();
+    expect(resolveOutboundTarget(play).kind).toBe('clipboard');
+  });
+
   it('path 含 .. 时退回复制外链', () => {
     const play = { ...EPISODE_WITH_APPID.play, target_path: '/pages/a/../b' };
     expect(safeMiniProgramTarget(play.target_mini_app_id, play.target_path)).toBeNull();

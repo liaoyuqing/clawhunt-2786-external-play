@@ -36,7 +36,7 @@ services/list-flow.ts     列表点击编排（external 只导航，不进播放
 services/episode-flow.ts  节目页「前往收听」编排（判定 → 副作用 → 上报）
 services/tracker.ts       outbound_click 埋点（内存队列 + send 注入）
 mock/episodes.ts          接口桩数据：有 appId / 无 appId / 无外链 / 自有音频对照
-tests/                    vitest 单测（44 条，4 个文件）
+tests/                    vitest 单测（45 条，4 个文件）
 docs/checks/              测试与状态日志
 docs/screenshots/         微信开发者工具模拟器真机渲染截图
 ```
@@ -49,7 +49,7 @@ npm test        # vitest run
 npm run typecheck
 ```
 
-实测输出（`docs/checks/test.log`）：4 个测试文件 / 44 条用例全部通过，退出码 0；`tsc --noEmit` 退出码 0。
+实测输出（`docs/checks/test.log`）：4 个测试文件 / 45 条用例全部通过，退出码 0；`tsc --noEmit` 退出码 0。
 
 ## 微信开发者工具
 
@@ -108,7 +108,7 @@ AC1（三种情况截图）见 `docs/screenshots/` 与 `docs/checks/ac-states.lo
 外部托管节目的外链与目标小程序参数都来自后台配置，属于不可信输入，因此判定层先做形态校验再使用：
 
 - `utils/external-play.ts:safeExternalUrl`：只放行 https 绝对地址；空值、超长（>512）、含控制字符（ASCII C0/DEL）、`javascript:` 等伪协议一律返回 `null`，按「暂不可收听」处理。
-- `utils/external-play.ts:safeMiniProgramTarget`：appId 必须匹配 `wx` + 16 位十六进制；path 必须是以 `/` 开头、只含安全字符分段、且不含 `..` / `.` 相对段的路径。校验不通过时退回复制外链，而不是发起跳转。
+- `utils/external-play.ts:safeMiniProgramTarget`：appId 必须匹配 `wx` + 16 位十六进制；path 必须是以 `/` 开头、只含安全字符分段、且不含 `..` / `.` 相对段的路径，**也不能以 `/` 结尾**（小程序 path 带尾斜杠会让 `navigateToMiniProgram` 静默失败）。校验不通过时退回复制外链，而不是发起跳转。
 - `services/list-flow.ts:safeEpisodeId`：进入路由的节目 id 必须匹配 `[A-Za-z0-9_-]{1,64}`，不匹配就既不跳转也不调用播放器。
 - `services/tracker.ts`：debug 模式下也只输出累计条数（`[outbound_click] queued total=N`），不输出 episode_id / platform / outbound_kind 等任何业务字段值，开发者工具与第三方错误上报拿不到业务数据。
 

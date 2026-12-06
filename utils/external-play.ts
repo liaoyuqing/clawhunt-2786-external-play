@@ -64,7 +64,7 @@ const EXTERNAL_URL_PATTERN = /^https:[/][/][^\s/?#]+(?:[/][^\s]*)?$/i;
 const MINI_APP_ID_PATTERN = /^wx[0-9a-f]{16}$/i;
 
 /** 目标小程序 path 必须是 / 开头的安全分段路径，不允许 .. 与控制字符 */
-const MINI_APP_PATH_PATTERN = /^\/[A-Za-z0-9_\-.]+(?:\/[A-Za-z0-9_\-.]+)*$/;
+const MINI_APP_PATH_PATTERN = /^\/[A-Za-z0-9_\-.]+(?:\/[A-Za-z0-9_\-]+)*$/;
 
 /** 控制字符（ASCII C0 与 DEL），一律拒绝 */
 const CONTROL_CHAR_PATTERN = /[\u0000-\u001f\u007f]/;
@@ -88,6 +88,8 @@ export function safeMiniProgramTarget(
   const p = trimmed(path);
   if (!MINI_APP_ID_PATTERN.test(id)) return null;
   if (p.length === 0 || p.length > 256) return null;
+  // 小程序 path 不能以 / 结尾，否则 navigateToMiniProgram 会静默失败
+  if (p.endsWith('/')) return null;
   if (!MINI_APP_PATH_PATTERN.test(p)) return null;
   // 逐段检查：不允许 ".." / "." 这类相对段，避免路径穿越
   const segments = p.split('/').slice(1);
