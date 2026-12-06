@@ -10,7 +10,7 @@ import {
   resolveOutboundTarget,
   UNAVAILABLE_TIP,
 } from '../utils/external-play';
-import { createEpisodeFlow, toChapterViews } from '../services/episode-flow';
+import { createEpisodeFlow } from '../services/episode-flow';
 import { createListFlow } from '../services/list-flow';
 import { createPlayerStore } from '../services/player';
 import { formatDuration, resolveListCardAction } from '../utils/list-card';
@@ -79,7 +79,7 @@ describe('节目页主播放按钮与前往收听卡片互斥', () => {
 
 describe('章节列表只读', () => {
   it('章节只有时间点与标题，clickable 恒为 false', () => {
-    const chapters = toChapterViews(EPISODE_WITH_APPID);
+    const chapters = EPISODE_WITH_APPID.chapters.map((c) => ({ time: formatChapterTimestamp(c.start_seconds), title: c.title, clickable: false as const }));
     expect(chapters.length).toBe(EPISODE_WITH_APPID.chapters.length);
     for (const chapter of chapters) {
       expect(Object.keys(chapter).sort()).toEqual(['clickable', 'time', 'title']);

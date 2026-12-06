@@ -2,16 +2,12 @@ import type { Episode, OutboundClickEvent } from '../utils/external-play';
 import {
   buildOutboundClickEvent,
   CLIPBOARD_TIP,
-  formatChapterTimestamp,
   isExternalEpisode,
   platformLabel,
   resolveOutboundTarget,
 } from '../utils/external-play';
 
-/**
- * 节目页「前往收听」编排（不依赖 wx）：
- * 每次点击都先判定分支 → 执行副作用 → 上报一次 outbound_click。
- */
+/** 节目页「前往收听」编排（不依赖 wx）：判定分支 → 副作用 → 上报一次 outbound_click */
 
 export interface EpisodeFlowDeps {
   setClipboard(data: string): void;
@@ -26,21 +22,6 @@ export interface OutboundResult {
   clipboard: string | null;
   /** 本次是否上报了 outbound_click */
   tracked: boolean;
-}
-
-export interface ChapterView {
-  time: string;
-  title: string;
-  /** 章节不支持点击跳转，恒为 false */
-  clickable: false;
-}
-
-export function toChapterViews(episode: Episode): ChapterView[] {
-  return episode.chapters.map((chapter) => ({
-    time: formatChapterTimestamp(chapter.start_seconds),
-    title: chapter.title,
-    clickable: false as const,
-  }));
 }
 
 export function createEpisodeFlow(deps: EpisodeFlowDeps) {
