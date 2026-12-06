@@ -6,7 +6,7 @@
 # npm ci
 $ npm ci
 
-added 47 packages in 3s
+added 47 packages in 2s
 
 12 packages are looking for funding
   run `npm fund` for details
@@ -22,16 +22,16 @@ $ npm test
 
  RUN  v2.1.9 E:/Temp/clean2786b/clawhunt-2786-external-play-main
 
- ✓ tests/config-env.test.ts (8 tests) 4ms
- ✓ tests/ac2-clipboard.test.ts (5 tests) 4ms
- ✓ tests/ac3-list-no-play.test.ts (6 tests) 4ms
- ✓ tests/ac4-outbound-click.test.ts (10 tests) 7ms
- ✓ tests/external-play.test.ts (33 tests) 14ms
+ ✓ tests/config-env.test.ts (8 tests) 3ms
+ ✓ tests/ac3-list-no-play.test.ts (6 tests) 3ms
+ ✓ tests/ac2-clipboard.test.ts (5 tests) 3ms
+ ✓ tests/ac4-outbound-click.test.ts (10 tests) 4ms
+ ✓ tests/external-play.test.ts (33 tests) 6ms
 
  Test Files  5 passed (5)
       Tests  62 passed (62)
-   Start at  20:06:53
-   Duration  7.24s (transform 358ms, setup 0ms, collect 590ms, tests 34ms, environment 1ms, prepare 572ms)
+   Start at  20:12:22
+   Duration  3.17s (transform 193ms, setup 0ms, collect 349ms, tests 19ms, environment 1ms, prepare 341ms)
 
 # exit code = 0
 
