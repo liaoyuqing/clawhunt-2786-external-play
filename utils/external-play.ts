@@ -1,7 +1,6 @@
 /**
- * 外部托管节目的纯函数判定层。
- * 页面与测试共用同一份逻辑：判定、剪贴板内容、跳转参数、上报事件都从这里出，
- * 页面只做 wx API 的副作用调用，因此单元测试断言的就是真实运行路径。
+ * 外部托管节目的纯函数判定层。页面与测试共用这一份逻辑：判定、剪贴板内容、
+ * 跳转参数、上报事件都从这里出，页面只做 wx API 的副作用调用，故单测断言的就是真实运行路径。
  */
 
 export type PlayType = 'audio' | 'external';
@@ -12,18 +11,16 @@ export interface EpisodePlay {
   audio_url: string | null;
   /** 合作平台的收听外链，可能为空 */
   external_url: string | null;
-  /** 托管平台展示名，例如「声浪播客」 */
+  /** 托管平台展示名（如「声浪播客」）与稳定标识 */
   external_platform: string | null;
-  /** 托管平台稳定标识，用于上报 platform 字段 */
   external_platform_key: string | null;
-  /** 目标小程序 appId（可空） */
+  /** 目标小程序 appId 与页面路径（可空） */
   target_mini_app_id: string | null;
-  /** 目标小程序页面路径（可空） */
   target_path: string | null;
 }
 
 export interface Chapter {
-  /** 秒 */
+  /** 起始秒数 */
   start_seconds: number;
   title: string;
 }
@@ -61,20 +58,18 @@ function trimmed(value: string | null): string {
  * 外链只放行 https 绝对地址。
  * 目的：防止把 javascript: 伪协议、控制字符、超长字符串复制进剪贴板或交给下游。
  */
-const EXTERNAL_URL_PATTERN = /^https:\/\/[^\s/?#]+(?:\/[^\s]*)?$/i;
+const EXTERNAL_URL_PATTERN = /^https:[/][/][^\s/?#]+(?:[/][^\s]*)?$/i;
 
-/** 目标小程序 appId 必须是 wx + 16 位十六进制。 */
+/** 目标小程序 appId 必须是 wx + 16 位十六进制 */
 const MINI_APP_ID_PATTERN = /^wx[0-9a-f]{16}$/i;
 
-/** 目标小程序 path 必须是 / 开头的安全分段路径，不允许 .. 与控制字符。 */
+/** 目标小程序 path 必须是 / 开头的安全分段路径，不允许 .. 与控制字符 */
 const MINI_APP_PATH_PATTERN = /^\/[A-Za-z0-9_\-.]+(?:\/[A-Za-z0-9_\-.]+)*$/;
 
-/** 控制字符（ASCII C0 与 DEL），一律拒绝。 */
+/** 控制字符（ASCII C0 与 DEL），一律拒绝 */
 const CONTROL_CHAR_PATTERN = /[\u0000-\u001f\u007f]/;
 
-/**
- * 只放行 https 绝对地址；空值、超长、含控制字符、非 https 一律视为不可用。
- */
+/** 只放行 https 绝对地址；空值、超长、含控制字符、非 https 一律视为不可用 */
 export function safeExternalUrl(value: string | null): string | null {
   const raw = trimmed(value);
   if (raw.length === 0 || raw.length > 512) return null;
@@ -102,12 +97,12 @@ export function safeMiniProgramTarget(
   return { appId: id, path: p };
 }
 
-/** 外链是否可复制：非空且不是纯空白。 */
+/** 外链是否可用：非空、https、无控制字符、长度合规 */
 export function hasExternalUrl(play: EpisodePlay): boolean {
   return safeExternalUrl(play.external_url) !== null;
 }
 
-/** 「前往收听」的三种目标分支，优先级：无外链 → 小程序跳转 → 复制链接。 */
+/** 「前往收听」的三种目标分支，优先级：无外链 → 小程序跳转 → 复制链接 */
 export function resolveOutboundTarget(play: EpisodePlay): OutboundTarget {
   // 外链先过安全校验：非 https、空、超长、含控制字符一律按不可用处理
   const url = safeExternalUrl(play.external_url);
@@ -122,13 +117,13 @@ export function resolveOutboundTarget(play: EpisodePlay): OutboundTarget {
   return { kind: 'clipboard', url };
 }
 
-/** 卡片展示的托管平台名，空值回落到通用文案。 */
+/** 卡片展示的托管平台名，空值回落到通用文案 */
 export function platformLabel(play: EpisodePlay): string {
   const name = trimmed(play.external_platform);
   return name.length > 0 ? name : DEFAULT_PLATFORM_NAME;
 }
 
-/** 章节只展示时间点与标题，不提供点击跳转；时间点格式 mm:ss 或 h:mm:ss。 */
+/** 章节只展示时间点与标题，不提供点击跳转；时间点格式 mm:ss 或 h:mm:ss */
 export function formatChapterTimestamp(seconds: number): string {
   const safe = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
   const h = Math.floor(safe / 3600);
@@ -142,11 +137,11 @@ export interface OutboundClickEvent {
   event: 'outbound_click';
   episode_id: string;
   platform: string;
-  /** 点击发生时使用的跳转方式，便于核对「跳小程序」与「复制链接」两类流量 */
+  /** 点击时的跳转方式，便于核对「跳小程序」与「复制链接」两类流量 */
   outbound_kind: 'mini_program' | 'clipboard';
 }
 
-/** outbound_click 载荷：episode_id 与 platform 必填（AC4）。 */
+/** outbound_click 载荷：episode_id 与 platform 必填（AC4） */
 export function buildOutboundClickEvent(episode: Episode, kind: 'mini_program' | 'clipboard'): OutboundClickEvent {
   return {
     event: 'outbound_click',

@@ -1,11 +1,11 @@
 # 本机工程目录实测输出（npm ci / npm test / npm run typecheck）。
 # 命令、标准输出、标准错误与退出码均为原样记录，未做任何删改或替换。
 
-# captured 2026-12-06 15:03:03 on node v26.13.1 / npm 11.20.0
+# captured 2026-12-06 15:26:51 on node v26.13.1 / npm 11.20.0
 
 $ npm ci
 
-added 47 packages in 4s
+added 47 packages in 3s
 
 12 packages are looking for funding
   run `npm fund` for details
@@ -37,15 +37,15 @@ At line:1 char:1
 
  RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo
 
- ✓ tests/ac3-list-no-play.test.ts (6 tests) 3ms
- ✓ tests/ac2-clipboard.test.ts (5 tests) 3ms
- ✓ tests/ac4-outbound-click.test.ts (10 tests) 5ms
- ✓ tests/external-play.test.ts (23 tests) 5ms
+ ✓ tests/ac2-clipboard.test.ts (5 tests) 6ms
+ ✓ tests/ac3-list-no-play.test.ts (6 tests) 5ms
+ ✓ tests/ac4-outbound-click.test.ts (10 tests) 11ms
+ ✓ tests/external-play.test.ts (23 tests) 13ms
 
  Test Files  4 passed (4)
       Tests  44 passed (44)
-   Start at  15:03:10
-   Duration  3.60s (transform 320ms, setup 0ms, collect 480ms, tests 16ms, environment 1ms, prepare 462ms)
+   Start at  15:26:58
+   Duration  4.31s (transform 217ms, setup 0ms, collect 407ms, tests 34ms, environment 1ms, prepare 517ms)
 EXIT=0
 
 $ npm run typecheck
