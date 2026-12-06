@@ -1,5 +1,5 @@
 import type { Episode } from '../utils/external-play';
-import { EPISODE_LIST, fetchEpisode, resolveEpisode } from './episodes';
+import { applyConfig, EPISODE_LIST, fetchEpisode, resolveEpisode } from './episodes';
 
 /**
  * 接口桩层（本单的「接口先用 mock」）。
@@ -21,12 +21,13 @@ export const MOCK_TRANSPORT = 'fixture-only';
 
 /** 契约：GET /api/v1/mini/podcast/episodes → { items: Episode[] } */
 export function listEpisodes(): Episode[] {
-  return EPISODE_LIST;
+  return EPISODE_LIST.map(applyConfig);
 }
 
 /** 契约：GET /api/v1/mini/podcast/episodes/{id} → Episode */
 export function getEpisode(id: string): Episode | null {
-  return fetchEpisode(id);
+  const episode = fetchEpisode(id);
+  return episode === null ? null : applyConfig(episode);
 }
 
 /**
@@ -38,5 +39,6 @@ export function getEpisodeForDemo(
   scenario: string,
   envVersion: string,
 ): Episode | null {
-  return resolveEpisode(id, scenario, envVersion);
+  const episode = resolveEpisode(id, scenario, envVersion);
+  return episode === null ? null : applyConfig(episode);
 }

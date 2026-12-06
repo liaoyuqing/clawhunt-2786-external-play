@@ -1,9 +1,13 @@
 import type { Episode } from '../utils/external-play';
+import { loadConfig, withConfigTarget } from '../config/index';
 
 /**
  * 接口桩数据。真实接口由「创始人播客栏目」后端工单提供（见 README「接口桩与对接点」），
  * 本单只覆盖 external 的三种形态，全部为虚构内容。
  */
+
+/** 演示用 appId：形态合法即可，不对应任何真实小程序；真实目标由配置注入 */
+export const DEMO_TARGET_APP_ID = 'wx0123456789abcdef';
 
 /** 有 appId：配置了目标小程序 appId 与 path，点击跳转目标小程序 */
 export const EPISODE_WITH_APPID: Episode = {
@@ -19,7 +23,7 @@ export const EPISODE_WITH_APPID: Episode = {
     external_url: 'https://podcast.example.com/show/member-space/ep-12',
     external_platform: '声浪播客',
     external_platform_key: 'shenglang',
-    target_mini_app_id: 'wx1e2d3c4b5a697887',
+    target_mini_app_id: DEMO_TARGET_APP_ID,
     target_path: '/pages/show/episode',
   },
   chapters: [
@@ -69,7 +73,7 @@ export const EPISODE_WITHOUT_URL: Episode = {
     external_url: null,
     external_platform: '声浪播客',
     external_platform_key: 'shenglang',
-    target_mini_app_id: 'wx1e2d3c4b5a697887',
+    target_mini_app_id: DEMO_TARGET_APP_ID,
     target_path: '/pages/show/episode',
   },
   chapters: [
@@ -141,6 +145,15 @@ export function fetchEpisode(id: string): Episode | null {
     if (item.id === id) return item;
   }
   return null;
+}
+
+/**
+ * 取数即套用配置：目标小程序 appId 只从配置来（环境变量注入或宿主 ext config），
+ * fixture 里的 DEMO_TARGET_APP_ID 只是形态合法的演示值。没有配置时，
+ * external 节目一律退化为复制外链，不会跳到任何写死的目标小程序。
+ */
+export function applyConfig(episode: Episode): Episode {
+  return { ...episode, play: withConfigTarget(episode.play, loadConfig()) };
 }
 
 /**

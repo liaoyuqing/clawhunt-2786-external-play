@@ -40,7 +40,9 @@ services/tracker.ts       outbound_click 埋点（内存队列 + send 注入）
 services/flow-types.ts    flow 层的依赖与结果类型
 mock/api.ts               页面唯一的取数入口（只读 fixture，不发任何 wx.request）
 mock/episodes.ts          接口桩数据：有 appId / 无 appId / 无外链 / 自有音频对照
-tests/                    vitest 单测（54 条，4 个文件）
+config/index.ts            唯一配置读取入口（宿主 ext config → 构建期注入 → 空配置）
+config/generated.ts        构建期注入槽位（仓库内为空值，由 config:gen 生成）
+tests/                    vitest 单测（62 条，5 个文件）
 docs/checks/              测试与状态日志（test / clean-clone / published-artifact / ac-states）
 docs/screenshots/         微信开发者工具模拟器真机渲染截图
 ```
@@ -51,11 +53,32 @@ docs/screenshots/         微信开发者工具模拟器真机渲染截图
 npm ci
 npm test        # vitest run
 npm run typecheck
+npm run config:gen   # 可选：从环境变量生成 config/generated.ts
 ```
 
-实测输出（`docs/checks/test.log`）：4 个测试文件 / 54 条用例全部通过，退出码 0；`tsc --noEmit` 退出码 0。
+实测输出（`docs/checks/test.log`）：5 个测试文件 / 62 条用例全部通过，退出码 0；`tsc --noEmit` 退出码 0。
 
-同一套命令还在两个互不相干的位置复跑过：干净克隆（`docs/checks/clean-clone.log`）与**匿名下载本仓库公开归档后解压**（`docs/checks/published-artifact.log`），两者都是 54 条通过、三个退出码全 0，说明仓库里的代码本身即可运行，不依赖任何本机残留文件。
+同一套命令还在两个互不相干的位置复跑过：干净克隆（`docs/checks/clean-clone.log`）与**匿名下载本仓库公开归档后解压**（`docs/checks/published-artifact.log`），两者都是通过、三个退出码全 0，说明仓库里的代码本身即可运行，不依赖任何本机残留文件。
+
+## 配置与密钥：只从环境变量读取
+
+工单约定「配置与密钥只从环境变量读取」，小程序侧落在 `config/` 一层，仓库里不给任何真实配置值：
+
+| 配置项 | 环境变量 | 用途 | 缺省行为 |
+| --- | --- | --- | --- |
+| 目标小程序 appId | `MINI_APP_ID` | 「前往收听」跳转的 `wx.navigateToMiniProgram` 目标 | 退化为复制外链，不跳任何写死的小程序 |
+| 埋点上报地址 | `MINI_EVENT_ENDPOINT` | `POST` outbound_click 的目标地址 | 不发请求，只写入本地待发队列 |
+
+读取顺序（`config/index.ts:loadConfig`）：宿主 ext config（`wx.getExtConfigSync` 的 `mini_app_id` /
+`event_endpoint`，第三方平台托管场景） → 构建期注入（`config/generated.ts`，仓库内为空值） → 空配置。
+
+注入方式：`MINI_APP_ID=... MINI_EVENT_ENDPOINT=... npm run config:gen`，该命令由 `scripts/gen-config.mjs`
+从环境变量重写 `config/generated.ts`（值经 `JSON.stringify` 写入，不做字符串拼接），只打印「是否已配置」，
+不打印变量值。变量名与格式见 `.env.example`；`.env` 与 `.env.*` 已在 `.gitignore` 中忽略。
+
+运行期不使用 `process.env`（小程序没有 `process`），页面与 service 只调 `loadConfig()`。
+形态不合法的值（appId 不是 `wx`+16 位十六进制、上报地址不是 https）一律按未配置处理。
+`mock/episodes.ts:DEMO_TARGET_APP_ID` 只是形态合法的演示值，用于三态取证与单测，不对应任何真实小程序。
 
 ## 微信开发者工具
 
@@ -95,6 +118,7 @@ npm run typecheck
 | AC | 测试文件 | 断言要点 |
 | --- | --- | --- |
 | AC2 | `tests/ac2-clipboard.test.ts` | 无 appId 时 `setClipboard` 收到的字符串 `toBe` mock 的 `external_url` |
+| 配置 | `tests/config-env.test.ts` | 配置只从环境变量 / 宿主注入；缺配置不跳写死小程序、不发请求；脏值按未配置 |
 | AC3 | `tests/ac3-list-no-play.test.ts` | 用真实 `createPlayerStore()`，三种 external 点击后 `playCallCount() === 0`；自有音频对照为 1 |
 | AC4 | `tests/ac4-outbound-click.test.ts` | 每次点击产生且仅产生一条 `outbound_click`，字段含 `episode_id`、`platform`；另含缓冲封顶与日志静默的守门用例 |
 

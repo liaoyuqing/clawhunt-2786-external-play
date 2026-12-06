@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "config:gen": "node scripts/gen-config.mjs"
   },
   "dependencies": {
     "tdesign-miniprogram": "^1.9.5"

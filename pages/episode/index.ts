@@ -12,6 +12,7 @@ import {
   UNAVAILABLE_TIP,
 } from '../../utils/external-play';
 import { resolveMiniPlayer } from '../../utils/mini-player';
+import { loadConfig, resolveReportUrl } from '../../config/index';
 
 /**
  * 上报落地：先把事件写入本地待发队列（离线可重试），再尝试 POST。
@@ -29,12 +30,17 @@ function enqueueOutbound(event: unknown): void {
   wx.setStorageSync(OUTBOUND_QUEUE_KEY, next);
 }
 
+/**
+ * 上报地址只从配置来（环境变量注入 / 宿主 ext config）。
+ * 未配置时不发任何请求，事件只落本地待发队列 —— 仓库里没有写死的外部地址。
+ */
 const tracker = createTracker({
   send: (event) => {
     enqueueOutbound(event);
-    // 接口桩：真实实现替换为 POST /api/v1/mini/events
+    const url = resolveReportUrl(loadConfig());
+    if (url === null) return;
     wx.request({
-      url: 'https://api.example.com/api/v1/mini/events',
+      url,
       method: 'POST',
       data: event,
       fail: () => undefined,

@@ -15,7 +15,7 @@ import { createListFlow } from '../services/list-flow';
 import { createPlayerStore } from '../services/player';
 import { formatDuration, resolveListCardAction } from '../utils/list-card';
 import { resolveMiniPlayer } from '../utils/mini-player';
-import { EPISODE_OWN_AUDIO, EPISODE_WITH_APPID, EPISODE_WITHOUT_APPID, EPISODE_WITHOUT_URL, resolveEpisode } from '../mock/episodes';
+import { DEMO_TARGET_APP_ID, EPISODE_OWN_AUDIO, EPISODE_WITH_APPID, EPISODE_WITHOUT_APPID, EPISODE_WITHOUT_URL, resolveEpisode } from '../mock/episodes';
 import * as mockApi from '../mock/api';
 import type { Episode } from '../utils/external-play';
 
@@ -32,7 +32,7 @@ describe('external 判定与三分支', () => {
   it('有 appId 走小程序跳转', () => {
     expect(resolveOutboundTarget(EPISODE_WITH_APPID.play)).toEqual({
       kind: 'mini_program',
-      appId: 'wx1e2d3c4b5a697887',
+      appId: DEMO_TARGET_APP_ID,
       path: '/pages/show/episode',
     });
   });
@@ -189,8 +189,8 @@ describe('外链与小程序参数输入校验', () => {
   });
 
   it('合法 appId 与 path 仍走小程序跳转', () => {
-    expect(safeMiniProgramTarget('wx1e2d3c4b5a697887', '/pages/show/episode')).toEqual({
-      appId: 'wx1e2d3c4b5a697887',
+    expect(safeMiniProgramTarget(DEMO_TARGET_APP_ID, '/pages/show/episode')).toEqual({
+      appId: DEMO_TARGET_APP_ID,
       path: '/pages/show/episode',
     });
     expect(resolveOutboundTarget(EPISODE_WITH_APPID.play).kind).toBe('mini_program');

@@ -13,6 +13,7 @@
   },
   "include": [
     "app.ts",
+    "config/**/*.ts",
     "pages/**/*.ts",
     "components/**/*.ts",
     "mock/**/*.ts",

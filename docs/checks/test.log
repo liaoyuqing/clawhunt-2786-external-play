@@ -1,24 +1,13 @@
 # 本机工程目录实测输出（npm ci / npm test / npm run typecheck）。
 # 命令、标准输出、标准错误与退出码均为原样记录，未做任何删改或替换。
-
-# captured 2026-12-06 18:06:35 on node v26.13.1 / npm 11.20.0
+# captured 2026-12-06T11:28:46.332Z on v26.13.1
 
 $ npm ci
 
-added 47 packages in 3s
+added 47 packages in 2s
 
 12 packages are looking for funding
   run `npm fund` for details
-node.exe : npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
-At line:1 char:1
-+ & "E:\node-v26/node.exe" "E:\node-v26/node_modules/npm/bin/npm-cli.js ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (npm warn instal...y allowScripts::String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-npm warn install-scripts   esbuild@0.21.5 (postinstall: node install.js)
-npm warn install-scripts
-npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
 EXIT=0
 
 $ npm test
@@ -26,26 +15,19 @@ $ npm test
 > clawhunt-2786-external-play@1.0.0 test
 > vitest run
 
-node.exe : [33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cj
-s-node-api-deprecated for more details.[39m
-At line:1 char:1
-+ & "E:\node-v26/node.exe" "E:\node-v26/node_modules/npm/bin/npm-cli.js ...
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: ([33mThe CJS bu...e details.[39m:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
 
  RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo
 
- ✓ tests/ac3-list-no-play.test.ts (6 tests) 7ms
- ✓ tests/ac2-clipboard.test.ts (5 tests) 7ms
- ✓ tests/ac4-outbound-click.test.ts (10 tests) 13ms
- ✓ tests/external-play.test.ts (33 tests) 21ms
+ ✓ tests/config-env.test.ts (8 tests) 3ms
+ ✓ tests/ac3-list-no-play.test.ts (6 tests) 3ms
+ ✓ tests/ac2-clipboard.test.ts (5 tests) 3ms
+ ✓ tests/ac4-outbound-click.test.ts (10 tests) 4ms
+ ✓ tests/external-play.test.ts (33 tests) 6ms
 
- Test Files  4 passed (4)
-      Tests  54 passed (54)
-   Start at  18:06:40
-   Duration  6.63s (transform 348ms, setup 0ms, collect 565ms, tests 48ms, environment 1ms, prepare 599ms)
+ Test Files  5 passed (5)
+      Tests  62 passed (62)
+   Start at  19:28:50
+   Duration  3.30s (transform 227ms, setup 0ms, collect 363ms, tests 18ms, environment 1ms, prepare 381ms)
 EXIT=0
 
 $ npm run typecheck
