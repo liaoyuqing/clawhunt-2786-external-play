@@ -1,9 +1,9 @@
 # 干净克隆复跑实测输出。clone 来源为公开仓库 https://github.com/liaoyuqing/clawhunt-2786-external-play.git
-# captured 2026-12-06 14:47:13 on node v26.13.1 / npm 11.20.0
+# captured 2026-12-06 15:51:14 on node v26.13.1 / npm 11.20.0
 
 $ npm ci
 
-added 47 packages in 44s
+added 47 packages in 2s
 
 12 packages are looking for funding
   run `npm fund` for details
@@ -35,15 +35,15 @@ At line:1 char:1
 
  RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/clean
 
- ✓ tests/ac2-clipboard.test.ts (5 tests) 7ms
- ✓ tests/ac3-list-no-play.test.ts (5 tests) 7ms
- ✓ tests/ac4-outbound-click.test.ts (10 tests) 11ms
- ✓ tests/external-play.test.ts (17 tests) 13ms
+ ✓ tests/ac2-clipboard.test.ts (5 tests) 2ms
+ ✓ tests/ac3-list-no-play.test.ts (6 tests) 2ms
+ ✓ tests/ac4-outbound-click.test.ts (10 tests) 4ms
+ ✓ tests/external-play.test.ts (23 tests) 4ms
 
  Test Files  4 passed (4)
-      Tests  37 passed (37)
-   Start at  14:48:20
-   Duration  12.58s (transform 350ms, setup 0ms, collect 544ms, tests 39ms, environment 1ms, prepare 713ms)
+      Tests  44 passed (44)
+   Start at  15:51:19
+   Duration  3.25s (transform 258ms, setup 0ms, collect 404ms, tests 13ms, environment 0ms, prepare 282ms)
 EXIT=0
 
 $ npm run typecheck
