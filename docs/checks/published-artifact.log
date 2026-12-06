@@ -1,6 +1,7 @@
 # 公开产物实测输出（匿名下载仓库归档后原样复跑）。
 # 归档来源：https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/refs/heads/main
-# 归档对应 main = dd406e3f1cc8dfb2a9011c271d774bf53df666c3（下载时不带任何凭据）。
+# 下载时刻的 main = dd406e3f1cc8dfb2a9011c271d774bf53df666c3（下载与复跑全程不带任何凭据）。
+# 该次提交之后仓库只追加过文档（README 与证据日志），源码与用例未再变动。
 # 命令、标准输出、标准错误与退出码均为原样记录，未做任何删改或替换。
 
 # npm ci
