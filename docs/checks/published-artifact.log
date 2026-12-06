@@ -1,13 +1,12 @@
 # 公开产物实测输出（匿名下载仓库归档后原样复跑）。
 # 归档来源：https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/refs/heads/main
-# 下载时刻的 main = dd406e3f1cc8dfb2a9011c271d774bf53df666c3（下载与复跑全程不带任何凭据）。
-# 该次提交之后仓库只追加过文档（README 与证据日志），源码与用例未再变动。
+# 下载与复跑全程不带任何凭据。
 # 命令、标准输出、标准错误与退出码均为原样记录，未做任何删改或替换。
 
 # npm ci
 $ npm ci
 
-added 47 packages in 2s
+added 47 packages in 3s
 
 12 packages are looking for funding
   run `npm fund` for details
@@ -21,17 +20,18 @@ $ npm test
 > vitest run
 
 
- RUN  v2.1.9 E:/Temp/pub2786/clawhunt-2786-external-play-main
+ RUN  v2.1.9 E:/Temp/clean2786b/clawhunt-2786-external-play-main
 
- ✓ tests/ac3-list-no-play.test.ts (6 tests) 3ms
- ✓ tests/ac2-clipboard.test.ts (5 tests) 3ms
- ✓ tests/ac4-outbound-click.test.ts (10 tests) 4ms
- ✓ tests/external-play.test.ts (33 tests) 6ms
+ ✓ tests/config-env.test.ts (8 tests) 4ms
+ ✓ tests/ac2-clipboard.test.ts (5 tests) 4ms
+ ✓ tests/ac3-list-no-play.test.ts (6 tests) 4ms
+ ✓ tests/ac4-outbound-click.test.ts (10 tests) 7ms
+ ✓ tests/external-play.test.ts (33 tests) 14ms
 
- Test Files  4 passed (4)
-      Tests  54 passed (54)
-   Start at  18:37:17
-   Duration  3.05s (transform 162ms, setup 0ms, collect 260ms, tests 16ms, environment 1ms, prepare 274ms)
+ Test Files  5 passed (5)
+      Tests  62 passed (62)
+   Start at  20:06:53
+   Duration  7.24s (transform 358ms, setup 0ms, collect 590ms, tests 34ms, environment 1ms, prepare 572ms)
 
 # exit code = 0
 
