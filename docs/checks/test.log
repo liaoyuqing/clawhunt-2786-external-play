@@ -1,12 +1,10 @@
-﻿# npm ci + npm test + typecheck — captured 2026-12-06 13:15:04
+﻿# clean install
+$ npm ci
 
-## node / npm versions
-node v26.13.1
-npm 11.20.0
+added 47 packages in 5s
 
-## npm ci
-
-added 47 packages in 14s
+12 packages are looking for funding
+  run `npm fund` for details
 node.exe : npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
 At line:1 char:1
 + & "E:\node-v26/node.exe" "E:\node-v26/node_modules/npm/bin/npm-cli.js ...
@@ -17,9 +15,10 @@ At line:1 char:1
 npm warn install-scripts   esbuild@0.21.5 (postinstall: node install.js)
 npm warn install-scripts
 npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
 EXIT=0
 
-## npm test (vitest run)
+$ npm test
 
 > clawhunt-2786-external-play@1.0.0 test
 > vitest run
@@ -35,21 +34,23 @@ At line:1 char:1
 
  RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo
 
- ✓ tests/ac2-clipboard.test.ts (5 tests) 9ms
- ✓ tests/ac3-list-no-play.test.ts (5 tests) 8ms
- ✓ tests/ac4-outbound-click.test.ts (6 tests) 10ms
- ✓ tests/external-play.test.ts (17 tests) 16ms
+ ✓ tests/ac2-clipboard.test.ts (5 tests) 7ms
+ ✓ tests/ac4-outbound-click.test.ts (6 tests) 7ms
+ ✓ tests/ac3-list-no-play.test.ts (5 tests) 6ms
+ ✓ tests/external-play.test.ts (17 tests) 12ms
 
  Test Files  4 passed (4)
       Tests  33 passed (33)
-   Start at  13:15:23
-   Duration  6.52s (transform 412ms, setup 0ms, collect 684ms, tests 43ms, environment 1ms, prepare 946ms)
+   Start at  14:06:15
+   Duration  5.16s (transform 313ms, setup 0ms, collect 480ms, tests 32ms, environment 1ms, prepare 746ms)
+
 
 EXIT=0
 
-## npm run typecheck (tsc --noEmit)
+$ npm run typecheck
 
 > clawhunt-2786-external-play@1.0.0 typecheck
 > tsc --noEmit
+
 
 EXIT=0
