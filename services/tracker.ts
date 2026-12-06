@@ -29,6 +29,12 @@ export interface Tracker {
 /** 默认缓冲上限 */
 export const DEFAULT_MAX_BUFFER = 100;
 
+/**
+ * 本地待发队列（wx.setStorageSync）上限：只保留最近 N 条。
+ * 长时间停留会不断写入 outbound_click，不封顶会无界增长。
+ */
+export const OUTBOUND_QUEUE_MAX = 100;
+
 export function createTracker(deps: TrackerDeps): Tracker {
   const buffer: OutboundClickEvent[] = [];
   const maxBuffer = deps.maxBuffer && deps.maxBuffer > 0 ? deps.maxBuffer : DEFAULT_MAX_BUFFER;

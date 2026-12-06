@@ -1,6 +1,6 @@
 import { createEpisodeFlow } from '../../services/episode-flow';
 import { playerStore } from '../../services/player';
-import { createTracker } from '../../services/tracker';
+import { createTracker, OUTBOUND_QUEUE_MAX } from '../../services/tracker';
 import {
   fetchEpisode,
   isDemoScenario,
@@ -26,7 +26,12 @@ export const OUTBOUND_QUEUE_KEY = 'outbound_click_queue';
 
 function enqueueOutbound(event: unknown): void {
   const previous = (wx.getStorageSync(OUTBOUND_QUEUE_KEY) as unknown[]) || [];
-  wx.setStorageSync(OUTBOUND_QUEUE_KEY, previous.concat([event]));
+  const next = previous.concat([event]);
+  // 超出上限时丢弃最旧的条目，保留最近 N 条
+  while (next.length > OUTBOUND_QUEUE_MAX) {
+    next.shift();
+  }
+  wx.setStorageSync(OUTBOUND_QUEUE_KEY, next);
 }
 
 const tracker = createTracker({

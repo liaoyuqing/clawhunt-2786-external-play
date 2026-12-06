@@ -5,7 +5,7 @@ import {
   EPISODE_WITHOUT_APPID,
   EPISODE_WITHOUT_URL,
 } from '../mock/episodes';
-import { createTracker, DEFAULT_MAX_BUFFER } from '../services/tracker';
+import { createTracker, DEFAULT_MAX_BUFFER, OUTBOUND_QUEUE_MAX } from '../services/tracker';
 import type { OutboundClickEvent } from '../utils/external-play';
 
 /**
@@ -161,6 +161,10 @@ describe('AC4 埋点缓冲封顶与日志静默', () => {
     } finally {
       spy.mockRestore();
     }
+  });
+
+  it('本地待发队列同样有上限，不会无界增长', () => {
+    expect(OUTBOUND_QUEUE_MAX).toBe(100);
   });
 
   it('默认缓冲上限是 100，maxBuffer 可覆盖', () => {
