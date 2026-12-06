@@ -4,21 +4,10 @@
     "module": "ESNext",
     "moduleResolution": "node",
     "strict": true,
-    "noImplicitAny": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "resolveJsonModule": true,
     "types": ["miniprogram-api-typings"],
     "lib": ["ES2020"]
   },
-  "include": [
-    "app.ts",
-    "config/**/*.ts",
-    "pages/**/*.ts",
-    "components/**/*.ts",
-    "mock/**/*.ts",
-    "services/**/*.ts",
-    "utils/**/*.ts",
-    "tests/**/*.ts"
-  ]
+  "include": ["app.ts", "pages/**/*.ts", "core/**/*.ts", "standalone/src/**/*.ts", "tests/**/*.ts"]
 }

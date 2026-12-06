@@ -1,10 +1,3 @@
-import { playerStore } from './services/player';
+import { playerStore } from './core/index';
 
-App({
-  globalData: {
-    player: playerStore,
-  },
-  onLaunch() {
-    // 全局播放器由 services/player.ts 暴露单例；外部托管节目不得进入该单例。
-  },
-});
+App({ globalData: { player: playerStore } });

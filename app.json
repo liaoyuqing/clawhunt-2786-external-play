@@ -1,15 +1,5 @@
 {
-  "pages": [
-    "pages/list/index",
-    "pages/episode/index"
-  ],
-  "window": {
-    "navigationBarBackgroundColor": "#FFFFFF",
-    "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "创始人播客",
-    "backgroundColor": "#F5F6F8"
-  },
-  "style": "v2",
-  "sitemapLocation": "sitemap.json",
-  "usingComponents": {}
+  "pages": ["pages/list/index", "pages/episode/index"],
+  "window": { "navigationBarTitleText": "会员空间" },
+  "usingComponents": { "t-icon": "tdesign-miniprogram/icon/icon", "t-tag": "tdesign-miniprogram/tag/tag" }
 }

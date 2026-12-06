@@ -3,8 +3,6 @@
   "backgroundColor": "#F5F6F8",
   "usingComponents": {
     "t-tag": "tdesign-miniprogram/tag/tag",
-    "t-icon": "tdesign-miniprogram/icon/icon",
-    "t-toast": "tdesign-miniprogram/toast/toast",
-    "mini-player": "/components/mini-player/index"
+    "t-icon": "tdesign-miniprogram/icon/icon"
   }
 }

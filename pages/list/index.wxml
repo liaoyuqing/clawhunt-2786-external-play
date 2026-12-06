@@ -1,37 +1,8 @@
 <view class="page">
-  <view class="header">
-    <view class="header__title">创始人播客</view>
-    <view class="header__desc">每期一位创始人，聊产业资源怎么连起来</view>
+  <view class="header"><text class="header__title">创始人播客</text></view>
+  <view wx:for="{{cards}}" wx:key="id" class="card" bindtap="tap" data-i="{{index}}">
+    <image class="card__cover" src="{{item.cover}}" />
+    <view class="card__body"><text class="card__title">{{item.title}}</text><view class="card__meta"><text>{{item.dur}}</text><t-tag wx:if="{{item.play.platform}}" theme="success" variant="light">{{item.play.platform}}</t-tag></view></view>
+    <view class="card__action card__action--{{item.action.icon}}"><t-icon name="{{item.action.icon}}" /><text>{{item.action.label}}</text></view>
   </view>
-
-  <view class="list">
-    <view
-      class="card"
-      wx:for="{{cards}}"
-      wx:key="id"
-      data-id="{{item.id}}"
-      bindtap="handleCardTap"
-    >
-      <image class="card__cover" src="{{item.cover_url}}" mode="aspectFill" />
-      <view class="card__body">
-        <view class="card__title">{{item.title}}</view>
-        <view class="card__meta">
-          <text class="card__duration">{{item.duration}}</text>
-          <text class="card__dot">·</text>
-          <text class="card__date">{{item.published_at}}</text>
-          <t-tag wx:if="{{item.showHostedTag}}" theme="primary" variant="light" size="small">{{item.platform}}</t-tag>
-        </view>
-        <view class="card__summary">{{item.summary}}</view>
-      </view>
-      <view class="card__action {{item.action.mode === 'go_listen' ? 'card__action--listen' : ''}}">
-        <t-icon wx:if="{{item.action.icon === 'play'}}" name="play-circle" size="40rpx" color="#0052d9" />
-        <t-icon wx:else name="sound" size="40rpx" color="#00a870" />
-        <text class="card__action-text">{{item.action.label}}</text>
-      </view>
-    </view>
-  </view>
-
-  <view class="footer-note">本页数据均为虚构测试数据，仅用于功能演示。</view>
-
-  <mini-player visible="{{miniPlayerVisible}}" />
 </view>

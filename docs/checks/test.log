@@ -1,47 +1,40 @@
-# 本机工程目录实测输出（npm ci / npm test / npm run typecheck）。
+# 本机工程目录实测输出（npm ci / npm test / npm run typecheck / npm run selfcheck）。
 # 命令、标准输出、标准错误与退出码均为原样记录，未做任何删改或替换。
-# captured 2026-12-06T13:22:02.022Z on node v26.13.1
+# captured 2026-12-06T17:30:31.436Z on v26.13.1
 
 $ npm ci
 
 added 47 packages in 7s
-
-12 packages are looking for funding
-  run `npm fund` for details
 EXIT=0
 
 $ npm test
 
-> clawhunt-2786-external-play@1.0.0 test
+> test
 > vitest run
 
 
  RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo
 
- ✓ tests/config-env.test.ts (8 tests) 8ms
- ✓ tests/ac2-clipboard.test.ts (5 tests) 8ms
- ✓ tests/ac3-list-no-play.test.ts (6 tests) 8ms
- ✓ tests/ac4-outbound-click.test.ts (10 tests) 12ms
- ✓ tests/external-play.test.ts (42 tests) 27ms
+ ✓ tests/ac.test.ts (8 tests) 28ms
 
- Test Files  5 passed (5)
-      Tests  71 passed (71)
-   Start at  21:22:11
-   Duration  6.13s (transform 518ms, setup 0ms, collect 917ms, tests 64ms, environment 1ms, prepare 1.02s)
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  01:30:07
+   Duration  8.40s (transform 167ms, setup 0ms, collect 194ms, tests 28ms, environment 1ms, prepare 304ms)
 EXIT=0
 
 $ npm run typecheck
 
-> clawhunt-2786-external-play@1.0.0 typecheck
+> typecheck
 > tsc --noEmit
 EXIT=0
 
 $ npm run selfcheck
 
-> clawhunt-2786-external-play@1.0.0 selfcheck
+> selfcheck
 > node scripts/selfcheck.mjs
 
-Test Files  5 passed (5)
-Tests  71 passed (71)
-OK selfcheck files=5 tests=71
+Test Files  1 passed (1)
+Tests  8 passed (8)
+OK selfcheck files=1 tests=8
 EXIT=0

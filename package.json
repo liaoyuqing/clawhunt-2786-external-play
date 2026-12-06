@@ -1,13 +1,11 @@
 {
   "name": "clawhunt-2786-external-play",
-  "version": "1.0.0",
-  "description": "Member space mini program · external hosted episode page (outbound listening)",
   "private": true,
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "config:gen": "node scripts/gen-config.mjs",
-    "selfcheck": "node scripts/selfcheck.mjs"
+    "selfcheck": "node scripts/selfcheck.mjs",
+    "test:standalone": "npm --prefix standalone test"
   },
   "dependencies": {
     "tdesign-miniprogram": "^1.9.5"

@@ -1,52 +1,10 @@
-<view class="page">
-  <block wx:if="{{episode}}">
-    <view class="hero">
-      <image class="hero__cover" src="{{episode.cover_url}}" mode="aspectFill" />
-      <view class="hero__title">{{episode.title}}</view>
-      <view class="hero__meta">
-        <text>{{episode.published_at}}</text>
-        <text class="hero__dot">·</text>
-        <text>{{durationText}}</text>
-      </view>
-      <view class="hero__summary">{{episode.summary}}</view>
-    </view>
-
-    <!-- 自有音频：主播放按钮 -->
-    <view class="action-block" wx:if="{{!isExternal}}">
-      <view class="play-btn" bindtap="handlePlayAudio">
-        <t-icon name="play-circle-filled" size="72rpx" color="#ffffff" />
-        <text class="play-btn__text">播放本期</text>
-      </view>
-    </view>
-
-    <!-- 外部托管：隐藏主播放按钮，改「前往收听」卡片 -->
-    <view class="action-block" wx:if="{{isExternal}}">
-      <view class="outbound-card">
-        <view class="outbound-card__head">
-          <text class="outbound-card__platform">{{platformName}}</text>
-          <text class="outbound-card__label">托管平台</text>
-        </view>
-        <view class="outbound-card__notice">{{hostedNotice}}</view>
-
-        <view wx:if="{{unavailable}}" class="outbound-card__disabled">{{unavailableTip}}</view>
-        <view wx:else class="outbound-card__btn" bindtap="handleGoListen">
-          <t-icon name="sound" size="44rpx" color="#ffffff" />
-          <text class="outbound-card__btn-text">前往收听</text>
-        </view>
-      </view>
-    </view>
-
-    <view class="chapters">
-      <view class="chapters__title">章节</view>
-      <view class="chapter" wx:for="{{chapters}}" wx:key="time">
-        <text class="chapter__time">{{item.time}}</text>
-        <text class="chapter__title">{{item.title}}</text>
-      </view>
-      <view class="chapters__hint">章节仅作进度参考，外部托管节目不支持点击跳转。</view>
-    </view>
-
-    <view class="footer-note">本页数据均为虚构测试数据，仅用于功能演示。</view>
-  </block>
-
-  <mini-player visible="{{miniPlayerVisible}}" />
+<view class="hero"><image class="cover" src="{{ep.cover}}" /><text class="title">{{ep.title}}</text><text class="meta">{{ep.dur}}</text></view>
+<button wx:if="{{!isExternal}}" class="play-btn" bindtap="handlePlayAudio">播放</button>
+<view wx:if="{{isExternal}}" class="outbound">
+  <view class="outbound__head"><text class="outbound__platform">{{platform}}</text><t-tag theme="primary" variant="light">托管平台</t-tag></view>
+  <text class="outbound__notice">本节目由合作平台提供收听</text>
+  <button wx:if="{{unavailable}}" class="outbound__disabled" disabled>暂不可收听</button>
+  <button wx:else class="outbound__btn" bindtap="handleGoListen"><t-icon name="sound" />前往收听</button>
 </view>
+<view class="chapters"><view wx:for="{{ep.chapters}}" wx:key="index" class="chapter"><text class="chapter__time">{{item[0]}}</text><text class="chapter__title">{{item[1]}}</text></view></view>
+<text class="hint">章节仅作进度参考，外部托管节目不支持点击跳转。</text>

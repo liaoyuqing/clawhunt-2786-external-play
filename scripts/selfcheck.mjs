@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // selfcheck：纯离线、确定性自检。无网络、无外部服务；wx API 全部是注入的假实现，
-// mock/api.ts 只是 fixture 桩（MOCK_TRANSPORT='fixture-only'），本脚本不发起任何请求。
+// core/index.ts 的 EPISODES 只是虚构桩数据，本脚本不发起任何网络请求。
 // 做法：直接用当前 node 跑仓库内已安装的 vitest（node_modules/vitest/vitest.mjs），
 // 把 stdout+stderr 原样写 docs/checks/selfcheck.log，再解析 Test Files / Tests 两行打印；
 // 任一用例失败或退出码非 0 则 process.exit(1)。

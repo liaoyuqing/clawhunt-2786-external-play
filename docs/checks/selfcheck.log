@@ -1,11 +1,18 @@
-# 离线确定性自检原文（npm run selfcheck：scripts/selfcheck.mjs 直接调用本地 vitest）。
-# 纯离线、无网络；wx API 由 tests 内注入的假实现提供。末行 OK 即为通过。
-# captured 2026-12-06T13:22:40.537Z
 
+ RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo
 
-> clawhunt-2786-external-play@1.0.0 selfcheck
-> node scripts/selfcheck.mjs
+ ✓ tests/ac.test.ts > AC1 三态判定互不相同
+ ✓ tests/ac.test.ts > AC1 自有音频走播放，脏外链一律 none
+ ✓ tests/ac.test.ts > AC2 无 appId 复制内容等于 external_url
+ ✓ tests/ac.test.ts > AC2 有 appId 跳小程序不碰剪贴板
+ ✓ tests/ac.test.ts > AC3 external 卡片只进节目页
+ ✓ tests/ac.test.ts > AC3 自有音频卡片走播放器不跳转
+ ✓ tests/ac.test.ts > AC4 连点三次上报三条
+ ✓ tests/ac.test.ts > AC4 无外链点击仍上报 kind=none
 
-Test Files  5 passed (5)
-Tests  71 passed (71)
-OK selfcheck files=5 tests=71
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  01:30:22
+   Duration  7.94s (transform 183ms, setup 0ms, collect 188ms, tests 16ms, environment 1ms, prepare 511ms)
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.

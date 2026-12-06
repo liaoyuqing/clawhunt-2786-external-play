@@ -1,5 +1,0 @@
-<view class="mini-player" wx:if="{{shown}}">
-  <t-icon name="play-circle-filled" size="40rpx" color="#0052d9" />
-  <text class="mini-player__title">{{title}}</text>
-  <text class="mini-player__time muted">正在播放</text>
-</view>
