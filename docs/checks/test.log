@@ -1,11 +1,11 @@
-﻿# 本机工程目录实测输出（npm ci / npm test / npm run typecheck）；命令与退出码均为原样记录，
-# 仅把本机绝对路径归一为相对路径，未改动任何命令、输出内容或退出码。
+# 本机工程目录实测输出（npm ci / npm test / npm run typecheck）。
+# 命令、标准输出、标准错误与退出码均为原样记录，未做任何删改或替换。
 
-# captured 2026-12-06 14:36:44 on node v26.13.1 / npm 11.20.0
+# captured 2026-12-06 14:38:34 on node v26.13.1 / npm 11.20.0
 
 $ npm ci
 
-added 47 packages in 9s
+added 47 packages in 11s
 
 12 packages are looking for funding
   run `npm fund` for details
@@ -37,16 +37,15 @@ At line:1 char:1
 
  RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo
 
- ✓ tests/tracker-bounded-buffer.test.ts (3 tests) 20ms
- ✓ tests/ac2-clipboard.test.ts (5 tests) 19ms
- ✓ tests/ac3-list-no-play.test.ts (5 tests) 17ms
- ✓ tests/ac4-outbound-click.test.ts (6 tests) 24ms
- ✓ tests/external-play.test.ts (17 tests) 27ms
+ ✓ tests/ac2-clipboard.test.ts (5 tests) 11ms
+ ✓ tests/ac3-list-no-play.test.ts (5 tests) 11ms
+ ✓ tests/ac4-outbound-click.test.ts (9 tests) 17ms
+ ✓ tests/external-play.test.ts (17 tests) 19ms
 
- Test Files  5 passed (5)
+ Test Files  4 passed (4)
       Tests  36 passed (36)
-   Start at  14:37:01
-   Duration  11.40s (transform 2.26s, setup 0ms, collect 3.13s, tests 107ms, environment 9ms, prepare 2.26s)
+   Start at  14:38:54
+   Duration  12.42s (transform 464ms, setup 0ms, collect 741ms, tests 58ms, environment 2ms, prepare 853ms)
 EXIT=0
 
 $ npm run typecheck

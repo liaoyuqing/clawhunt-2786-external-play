@@ -36,7 +36,7 @@ services/list-flow.ts     列表点击编排（external 只导航，不进播放
 services/episode-flow.ts  节目页「前往收听」编排（判定 → 副作用 → 上报）
 services/tracker.ts       outbound_click 埋点（内存队列 + send 注入）
 mock/episodes.ts          接口桩数据：有 appId / 无 appId / 无外链 / 自有音频对照
-tests/                    vitest 单测（36 条）
+tests/                    vitest 单测（36 条，4 个文件）
 docs/checks/              测试与状态日志
 docs/screenshots/         微信开发者工具模拟器真机渲染截图
 ```
@@ -49,7 +49,7 @@ npm test        # vitest run
 npm run typecheck
 ```
 
-实测输出（`docs/checks/test.log`）：5 个测试文件 / 36 条用例全部通过，退出码 0；`tsc --noEmit` 退出码 0。
+实测输出（`docs/checks/test.log`）：4 个测试文件 / 36 条用例全部通过，退出码 0；`tsc --noEmit` 退出码 0。
 
 ## 微信开发者工具
 
@@ -90,7 +90,7 @@ npm run typecheck
 | --- | --- | --- |
 | AC2 | `tests/ac2-clipboard.test.ts` | 无 appId 时 `setClipboard` 收到的字符串 `toBe` mock 的 `external_url` |
 | AC3 | `tests/ac3-list-no-play.test.ts` | 用真实 `createPlayerStore()`，三种 external 点击后 `playCallCount() === 0`；自有音频对照为 1 |
-| AC4 | `tests/ac4-outbound-click.test.ts` | 每次点击产生且仅产生一条 `outbound_click`，字段含 `episode_id`、`platform` |
+| AC4 | `tests/ac4-outbound-click.test.ts` | 每次点击产生且仅产生一条 `outbound_click`，字段含 `episode_id`、`platform`；另含缓冲封顶与日志静默的守门用例 |
 
 AC1（三种情况截图）见 `docs/screenshots/` 与 `docs/checks/ac-states.log`。
 
@@ -101,7 +101,7 @@ AC1（三种情况截图）见 `docs/screenshots/` 与 `docs/checks/ac-states.lo
 1. **缓冲有上限**：内存里只保留最近 `maxBuffer` 条（默认 100），超出即丢弃最旧的；每次点击都会真正 `send` 出去，封顶只影响留存副本。
 2. **默认静默**：只有显式传 `debug: true` 才打一行 console 摘要，且只输出 `episode_id` / `platform` / `outbound_kind` 三个白名单字段，不整体序列化事件对象。开发者工具、错误上报 SDK 与日志采集都可能读到 console 输出，所以生产路径默认不打印。
 
-`received()` 是单调计数（点击几次就是几次），与缓冲封顶互不影响，因此「1 次点击 = 1 条 outbound_click」的语义不因封顶而失真。守门用例在 `tests/tracker-bounded-buffer.test.ts`。
+`received()` 是单调计数（点击几次就是几次），与缓冲封顶互不影响，因此「1 次点击 = 1 条 outbound_click」的语义不因封顶而失真。守门用例在 `tests/ac4-outbound-click.test.ts` 的「AC4 埋点缓冲封顶与日志静默」组。
 
 ## 数据说明
 
