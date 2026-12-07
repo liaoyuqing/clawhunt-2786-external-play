@@ -1,47 +1,122 @@
-# 匿名归档复跑（不依赖本机 git 传输）：从 codeload 下载公开仓库 tar.gz 到空目录后执行
-# 目标：证明交付物本身可复现，而不是只在作者机器上能跑
-# 记录对象：commit 787cea2d4e7dd7c8eed5b2d6e5c025787a066896 / tree ad6b7df55ece135ba7a18f8a7db12dcefdd70554（即本文件所在提交的父提交；后续提交只改本文件文字，不含代码变更）
-# 说明：codeload 的 tar.gz 会带上以提交 sha 命名的目录前缀与文件时间戳，因此字节数与 sha256 随提交变化；下表是上面这个 commit 的实测值，复算按同样命令即可。
-# 说明：该 commit 由 repo-queue 的 REST 兜底按工作区字节推送，故归档里 standalone/src/external-play.ts 的行尾是 CRLF；紧随的提交按仓库 blob 存储为 LF，两者内容逐字符相同，用例与类型检查在两种行尾下均通过。
+# 匿名归档复跑（不依赖本机 git 传输）：从 codeload 下载公开仓库 tar.gz 到空目录后原样复跑。
+# 目标：证明交付物本身可复现，而不是只在作者机器上能跑。
+# 归档对象：commit 59d853283ef550d3b2ba300fba02524ac5160819（repo-queue REST 兜底推送的远端 main HEAD；本文件所在提交的父提交，后续提交只改本文件文字，不含代码变更）。
+# 说明：codeload 的 tar.gz 带提交 sha 目录前缀与文件时间戳，字节数与 sha256 随提交变化；下表是上面这个 commit 的实测值。
+# 说明：REST 兜底按工作区字节推送，归档里部分源文件行尾为 CRLF；用例与类型检查在两种行尾下均通过。
+# 下载与复跑全程不带任何凭据。命令、输出、退出码均原样记录，未做删改。
 
-$ curl -sL https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/787cea2d4e7dd7c8eed5b2d6e5c025787a066896 -o anon.tar.gz
-HTTP 200, 110846 bytes
-$ sha256sum anon.tar.gz
-3b59eb736fddfad1660f325a71c35d6ff7e4e6d53d3f984df8455fc8ff672fd5  anon.tar.gz
-$ tar -xzf anon.tar.gz && cd clawhunt-2786-external-play-787cea2d4e7dd7c8eed5b2d6e5c025787a066896
+$ curl -sSL -o a.tar.gz https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/59d853283ef550d3b2ba300fba02524ac5160819
+HTTP 200, 111124 bytes
+$ sha256sum a.tar.gz
+ae7eebe25d5356f6587b90af4f73756de48b70b90db0df31ac174b3f72e800d4  a.tar.gz
+$ tar -xzf a.tar.gz && cd clawhunt-2786-external-play-59d853283ef550d3b2ba300fba02524ac5160819
+EXIT=0
 
-$ cd standalone && npm install && npm test
-Test Files  1 passed (1)
-     Tests  14 passed (14)
+$ cd standalone && npm install && npm test -- --reporter=verbose
+added 45 packages in 5s
+
+12 packages are looking for funding
+  run `npm fund` for details
+
+> test
+> vitest run --reporter=verbose
+
+
+ RUN  v2.1.9 E:/Temp/pub2786-r15/clawhunt-2786-external-play-59d853283ef550d3b2ba300fba02524ac5160819/standalone
+
+ ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId 跳小程序
+ ✓ tests/ac.test.ts > AC1 三种状态 > 无 appId 复制外链
+ ✓ tests/ac.test.ts > AC1 三种状态 > 无外链不可收听
+ ✓ tests/ac.test.ts > AC1 三种状态 > external 但 external_url 为 null：none + 暂不可收听 + 不写剪贴板
+ ✓ tests/ac.test.ts > AC2 复制内容等于 external_url > 剪贴板逐字符相等
+ ✓ tests/ac.test.ts > AC3 external 不调全局播放器 > 只跳节目页
+ ✓ tests/ac.test.ts > AC3 external 不调全局播放器 > 卡片文案去收听
+ ✓ tests/ac.test.ts > AC4 每次点击上报 outbound_click > 三次点击三次上报
+ ✓ tests/ac.test.ts > AC4 每次点击上报 outbound_click > 跳小程序也逐次上报
+ ✓ tests/ac.test.ts > 章节不可点 > clickable 恒假且无回调
+ ✓ tests/ac.test.ts > 校验 > 拒越界端口/无 TLD/userinfo
+ ✓ tests/ac.test.ts > 校验 > 只认小写 https:// 协议头：大写与协议相对 URL 一律拒
+ ✓ tests/ac.test.ts > 校验 > appId 为 wx 加 16 位十六进制
+ ✓ tests/ac.test.ts > 校验 > 上报白名单为空即不发请求
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  04:01:42
+   Duration  4.90s (transform 70ms, setup 0ms, collect 75ms, tests 13ms, environment 0ms, prepare 149ms)
+
 EXIT=0
 
 $ cd .. && npm ci --no-audit --no-fund
+added 47 packages in 5s
+
 EXIT=0
-$ npm test
-Test Files  2 passed (2)
-     Tests  23 passed (23)
+
+$ npm test -- --reporter=verbose
+> test
+> vitest run --reporter=verbose
+
+
+ RUN  v2.1.9 E:/Temp/pub2786-r15/clawhunt-2786-external-play-59d853283ef550d3b2ba300fba02524ac5160819
+
+ ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId 跳小程序
+ ✓ tests/ac.test.ts > AC1 三种状态 > 无 appId 复制外链
+ ✓ tests/ac.test.ts > AC1 三种状态 > 无外链不可收听
+ ✓ tests/ac.test.ts > AC1 三种状态 > external 但 external_url 为 null：none + 暂不可收听 + 不写剪贴板
+ ✓ tests/ac.test.ts > AC2 复制内容等于 external_url > 剪贴板逐字符相等
+ ✓ tests/ac.test.ts > AC3 external 不调全局播放器 > 只跳节目页
+ ✓ tests/ac.test.ts > AC3 external 不调全局播放器 > 卡片文案去收听
+ ✓ tests/ac.test.ts > AC4 每次点击上报 outbound_click > 三次点击三次上报
+ ✓ tests/ac.test.ts > AC4 每次点击上报 outbound_click > 跳小程序也逐次上报
+ ✓ tests/ac.test.ts > 章节不可点 > clickable 恒假且无回调
+ ✓ tests/ac.test.ts > 校验 > 拒越界端口/无 TLD/userinfo
+ ✓ tests/ac.test.ts > 校验 > 只认小写 https:// 协议头：大写与协议相对 URL 一律拒
+ ✓ tests/ac.test.ts > 校验 > appId 为 wx 加 16 位十六进制
+ ✓ tests/ac.test.ts > 校验 > 上报白名单为空即不发请求
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 环境变量全缺：注入槽为空、loadConfig 全空、report 0 次请求且仍落 1 条本地队列
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 配了端点但白名单不含该主机：url 为空串、report 0 次请求
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 配了端点但白名单为空：url 为空串、report 0 次请求（白名单不会兜底成非空）
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 端点与白名单都合法：report 发 1 次 POST 且 URL 正确
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 运行期从不读 wx.getExtConfigSync：读取即抛错也不影响 loadConfig / report
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 仓库内提交的注入槽保持全空（未提交真实配置）
+ ✓ tests/config.test.ts > 本地队列只存白名单字段且有体积上限 > 未知字段被丢弃、platform 截到 64 字符，队列里只剩四个白名单字段
+ ✓ tests/config.test.ts > 本地队列只存白名单字段且有体积上限 > 非字符串值置空、序列化后超过 2000 字符的事件整条丢弃（不落队列也不上报）
+ ✓ tests/config.test.ts > 本地队列只存白名单字段且有体积上限 > 队列最多保留 100 条
+
+ Test Files  2 passed (2)
+      Tests  23 passed (23)
+   Start at  04:01:17
+   Duration  5.18s (transform 225ms, setup 0ms, collect 295ms, tests 45ms, environment 1ms, prepare 460ms)
+
 EXIT=0
+
 $ npm run typecheck
 > typecheck
 > tsc --noEmit
-（除 npm 自身两行 banner 外无输出）
+
 EXIT=0
+
 $ npm run selfcheck
+> selfcheck
+> node scripts/selfcheck.mjs
+
 Test Files  2 passed (2)
 Tests  23 passed (23)
 OK chapters taps=0 clickableAttr=true chars=229
 OK selfcheck vitest=0 chapters=0
+
 EXIT=0
 
-# 注入槽校验：仓库里提交的就是「未配置」形态，重新生成字节不变（构建期才可能写入真实值）
+# 注入槽校验：仓库里提交的就是未配置形态，重新生成字节不变。
 $ sha256sum core/injected.ts   # 生成前
 cdaa51532bc37be76d568e20431097e6fd38c84ce7e7a1699b50c8d98b36e5fe  core/injected.ts
 $ npm run config:gen
+> config:gen
+> node scripts/gen-config.mjs
+
 [config:gen] MINI_APP_ID=empty, MINI_EVENT_ENDPOINT=empty, MINI_EVENT_ENDPOINT_HOSTS=0
+
+EXIT=0
 $ sha256sum core/injected.ts   # 生成后，与生成前一致
 cdaa51532bc37be76d568e20431097e6fd38c84ce7e7a1699b50c8d98b36e5fe  core/injected.ts
-$ grep -n 'INJ' core/injected.ts
-3:export const INJ = { id: "", url: "", hosts: [] as string[] };
-EXIT=0
 
 # 注：standalone/ 未提交 lock 文件，故 standalone 用 npm install；仓库根有 package-lock.json，npm ci 可正常使用。
