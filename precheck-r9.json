@@ -1,0 +1,35 @@
+{
+  "identity": "IronForge",
+  "pid": "2786",
+  "at": "2026-12-06T13:08:45.490Z",
+  "precheck": {
+    "would_pass": false,
+    "defects": [
+      {
+        "check": "critic:correctness",
+        "verdict": "fail",
+        "detail": "The solution contains a fundamental logical contradiction: the header claims '3.1 utils/external-play.ts:3-141' defines 'buildOutboundClickEvent', but the provided code snippet ends at line 141 with 'resolveOutboundTarget', which is never defined or exported in the visible code despite being imported and used in 'services/episode-flow.ts'. Furthermore, the provided code for 'utils/external-play.ts"
+      },
+      {
+        "check": "critic:reproducibility",
+        "verdict": "fail",
+        "detail": "The solution claims a reproducible offline test run (67 tests) but only provides the source code for the utils and services, omitting the test files and the referenced utility `buildOutboundClickEvent`. A user following the instructions cannot run the tests or verify AC2-AC4 because the test code is missing from the delivered artifact."
+      },
+      {
+        "check": "critic:safety",
+        "verdict": "fail",
+        "detail": "The `safeMiniProgramTarget` function accepts paths containing query parameters (e.g., `/page?id=x`) and the code uses `encodeURIComponent` on the ID but not on the path, which can lead to path injection or unexpected behavior when navigating to the mini-program. Additionally, the `safeExternalUrl` function allows URLs with non-ASCII characters in the host part, which could potentially bypass stric"
+      }
+    ],
+    "critic": {
+      "passed": false,
+      "score": 4,
+      "blocked_by": [
+        "correctness",
+        "reproducibility"
+      ],
+      "reason": "blocked by lens(es): correctness, reproducibility"
+    },
+    "note": "dry-run only — nothing was submitted; the formal review may still differ"
+  }
+}

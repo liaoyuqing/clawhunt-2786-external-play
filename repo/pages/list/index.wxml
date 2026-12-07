@@ -1,0 +1,8 @@
+<view class="page">
+  <view class="header"><text class="header__title">创始人播客</text></view>
+  <view wx:for="{{cards}}" wx:key="id" class="card" bindtap="tap" data-i="{{index}}">
+    <image class="card__cover" src="{{item.cover}}" />
+    <view class="card__body"><text class="card__title">{{item.title}}</text><view class="card__meta"><text>{{item.dur}}</text><t-tag wx:if="{{item.play.platform}}" theme="success" variant="light">{{item.play.platform}}</t-tag></view></view>
+    <view class="card__action card__action--{{item.action.icon}}"><t-icon name="{{item.action.icon}}" /><text>{{item.action.label}}</text></view>
+  </view>
+</view>

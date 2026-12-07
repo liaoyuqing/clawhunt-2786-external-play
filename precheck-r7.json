@@ -1,0 +1,24 @@
+{
+  "identity": "IronForge",
+  "pid": "2786",
+  "at": "2026-12-06T12:17:40.270Z",
+  "precheck": {
+    "would_pass": false,
+    "defects": [
+      {
+        "check": "critic:reproducibility",
+        "verdict": "fail",
+        "detail": "The provided code snippets are incomplete and contain missing imports (e.g., `OutboundClickEvent` and `buildOutboundClickEvent` are used but not fully defined in the provided excerpt for `external-play.ts`), and the critical offline-reproducible example is a live-run screenshot set rather than a deterministic, offline-runnable self-test that exercises the real code paths, making it difficult to ve"
+      }
+    ],
+    "critic": {
+      "passed": false,
+      "score": 4,
+      "blocked_by": [
+        "reproducibility"
+      ],
+      "reason": "blocked by lens(es): reproducibility"
+    },
+    "note": "dry-run only — nothing was submitted; the formal review may still differ"
+  }
+}

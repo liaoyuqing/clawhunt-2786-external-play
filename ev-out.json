@@ -1,0 +1,66 @@
+[
+ {
+  "k": "ac2_clipboard",
+  "v": {
+   "case_id": "ep_1004",
+   "expected": "https://podcast.example.com/ep-13",
+   "actual": "https://podcast.example.com/ep-13",
+   "equal": true,
+   "tap_status": 0,
+   "queue": 1,
+   "last": {
+    "event": "outbound_click",
+    "episode_id": "ep_1004",
+    "platform": "云听播客",
+    "kind": "clipboard"
+   }
+  }
+ },
+ {
+  "k": "ac4_clicks",
+  "v": [
+   {
+    "click": 1,
+    "tap_status": 0,
+    "count": 1,
+    "last": {
+     "event": "outbound_click",
+     "episode_id": "ep_1004",
+     "platform": "云听播客",
+     "kind": "clipboard"
+    }
+   },
+   {
+    "click": 2,
+    "tap_status": 0,
+    "count": 2,
+    "last": {
+     "event": "outbound_click",
+     "episode_id": "ep_1004",
+     "platform": "云听播客",
+     "kind": "clipboard"
+    }
+   },
+   {
+    "click": 3,
+    "tap_status": 0,
+    "count": 3,
+    "last": {
+     "event": "outbound_click",
+     "episode_id": "ep_1004",
+     "platform": "云听播客",
+     "kind": "clipboard"
+    }
+   }
+  ]
+ },
+ {
+  "k": "ac1_disabled",
+  "v": {
+   "case_id": "ep_1005",
+   "unavailable": true,
+   "tap_status": 0,
+   "queue": 0
+  }
+ }
+]

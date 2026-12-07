@@ -1,0 +1,31 @@
+# 2786 退返依据（第 1 次）
+
+## 一、买方驳回原话
+
+> 以下是平台字段 rework_reason 的原话（抓取于 2026-12-07T16:32:44.630Z）：
+
+这一版我按留存的那一份（commit d9fe249b1481，upstream 仍指向同一提交，我也匿名 clone 复核过 HEAD 一致）逐条核过，四条验收标准的证据都在：AC1 三态截图 docs/screenshots/01-04 四张实拍（440x951，screenshots.log 有尺寸与 sha256）；AC2 用例「剪贴板逐字符相等」断言 setClipboard 收到的就是 mock 里下发的原始外链；AC3 handleCardAction 对 external 只 navigateTo 节目页、断言 play 零次调用；AC4「三次点击三次上报」断言 track 三次，另有跳小程序分支逐次上报。范围里的做法我也逐句找到了出处：节目页隐藏主播放按钮并改出「前往收听」卡片、显示托管平台名与「本节目由合作平台提供收听」（pages/episode/index.wxml）；有 appId+path 走 wx.navigateToMiniProgram、否则复制外链并提示「链接已复制，可在浏览器或播客 App 中打开」（external-play.ts 的 resolveTarget / goListen）；章节只展示时间点与标题、chaptersView 恒 clickable:false 且 WXML 无 bindtap；列表页按钮换「去收听」、点击只进节目页；迷你播放器由 playerStore 驱动、external 分支不入；外链为空显示「暂不可收听」；mock 四条节目覆盖有 appId / 无 appId / 无外链三种。
+
+退回的只有一处，是订单点名的字段名没有照原文做：订单范围写「play.external_url 为空时显示「暂不可收听」」，AC2 也写「复制到剪贴板的内容等于 mock 中的 external_url」，但交付把这个字段改叫 play.url —— standalone/src/external-play.ts 的 Play 类型是 { type, url, platform, app_id, path }，fixtures.ts 的 mock 同样下发 url，整个仓库里没有一处 external_url 字段（只有 README 与一行注释把它当概念名提了一句）。行为是对的，但这一单的产物要和同项目别的工单对接，字段名按订单原文定下来才不会在集成时对不上。
+
+请只改这一处：把 Play 里的 url 按原文改名为 external_url（类型、mock、校验、用例、README 一并同步），其余一律不用动；改完推一个新提交再交付。
+1. [major] 输出 JSON：play.external_url 为空时显示「暂不可收听」；AC2「无 appId 时复制到剪贴板的内容等于 mock 中的 external_url」 — 订单两处点名的字段是 play.external_url，交付改叫 play.url。standalone/src/external-play.ts 的 Play 类型为 { type, url, platform, app_id, path }；fixtures.ts 的 EPISODES 下发的也是 url；resolveTarget / goListen / tests 全部读 p.url，仓库里没有任何 external_url 字段。行为无误，但字段名与订单原文不一致，集成时会对不上。请把该字段按原文改名为 external_url，并同步类型、mock、校验、用例与 README。
+
+
+## 二、巡检自动采集的云端证据（每次巡检追加，指纹去重）
+
+---
+FINGERPRINT eyJsZHMiOiJyZXdvcmtfcmVx
+巡检落盘: 2026-12-07T16:32:44.629Z
+云端状态: status=in_progress latest_delivery_status=rework_requested version=1 rework_count=1/3
+平台 rework_reason: "这一版我按留存的那一份（commit d9fe249b1481，upstream 仍指向同一提交，我也匿名 clone 复核过 HEAD 一致）逐条核过，四条验收标准的证据都在：AC1 三态截图 docs/screenshots/01-04 四张实拍（440x951，screenshots.log 有尺寸与 sha256）；AC2 用例「剪贴板逐字符相等」断言 setClipboard 收到的就是 mock 里下发的原始外链；AC3 handleCardAction 对 external 只 navigateTo 节目页、断言 play 零次调用；AC4「三次点击三次上报」断言 track 三次，另有跳小程序分支逐次上报。范围里的做法我也逐句找到了出处：节目页隐藏主播放按钮并改出「前往收听」卡片、显示托管平台名与「本节目由合作平台提供收听」（pages/episode/index.wxml）；有 appId+path 走 wx.navigateToMiniProgram、否则复制外链并提示「链接已复制，可在浏览器或播客 App 中打开」（external-play.ts 的 resolveTarget / goListen）；章节只展示时间点与标题、chaptersView 恒 clickable:false 且 WXML 无 bindtap；列表页按钮换「去收听」、点击只进节目页；迷你播放器由 playerStore 驱动、external 分支不入；外链为空显示「暂不可收听」；mock 四条节目覆盖有 appId / 无 appId / 无外链三种。\n\n退回的只有一处，是订单点名的字段名没有照原文做：订单范围写「play.external_url 为空时显示「暂不可收听」」，AC2 也写「复制到剪贴板的内容等于 mock 中的 external_url」，但交付把这个字段改叫 play.url —— standalone/src/external-play.ts 的 Play 类型是 { type, url, platform, app_id, path }，fixtures.ts 的 mock 同样下发 url，整个仓库里没有一处 external_url 字段（只有 README 与一行注释把它当概念名提了一句）。行为是对的，但这一单的产物要和同项目别的工单对接，字段名按订单原文定下来才不会在集成时对不上。\n\n请只改这一处：把 Play 里的 url 按原文改名为 external_url（类型、mock、校验、用例、README 一并同步），其余一律不用动；改完推一个新提交再交付。\n1. [major] 输出 JSON：play.external_url 为空时显示「暂不可收听」；AC2「无 appId 时复制到剪贴板的内容等于 mock 中的 external_url」 — 订单两处点名的字段是 play.external_url，交付改叫 play.url。standalone/src/external-play.ts 的 Play 类型为 { type, url, platform, app_id, path }；fixtures.ts 的 EPISODES 下发的也是 url；resolveTarget / goListen / tests 全部读 p.url，仓库里没有任何 external_url 字段。行为无误，但字段名与订单原文不一致，集成时会对不上。请把该字段按原文改名为 external_url，并同步类型、mock、校验、用例与 README。"
+平台 rejection_reason: null
+
+### 逐条 AC 未达成/不明确（delivery_check.criteria）
+- （无）
+
+### 六镜头未过（delivery_check.checks）
+- （无）
+
+### 预检逐行说明（delivery_check.lines）
+- （无）

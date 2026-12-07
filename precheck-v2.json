@@ -1,0 +1,30 @@
+{
+  "identity": "IronForge",
+  "pid": "2786",
+  "at": "2026-12-06T16:58:47.936Z",
+  "precheck": {
+    "would_pass": false,
+    "defects": [
+      {
+        "check": "critic:correctness",
+        "verdict": "fail",
+        "detail": "The 'No External Link' (external_url is empty/null) case fails the requirement to 'report outbound_click on every click' because resolveTarget returns 'none' and goListen exits early before calling track, leaving the 'Go Listen' button disabled/unreported instead of tracking the user intent. Additionally, the solution is a stub: it provides core logic, episode page, and list page logic, but is mis"
+      },
+      {
+        "check": "critic:reproducibility",
+        "verdict": "fail",
+        "detail": "The solution claims `npm ci && npm test` works but the delivered files are missing `package.json` and `vitest` configuration, making the exact reproduction steps impossible to run end-to-end without guessing dependencies. Additionally, the README claims to exist but is not provided in the submission, which is an explicit deliverable and required for running the tests as instructed."
+      }
+    ],
+    "critic": {
+      "passed": false,
+      "score": 4,
+      "blocked_by": [
+        "correctness",
+        "reproducibility"
+      ],
+      "reason": "blocked by lens(es): correctness, reproducibility"
+    },
+    "note": "dry-run only — nothing was submitted; the formal review may still differ"
+  }
+}

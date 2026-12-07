@@ -1,0 +1,30 @@
+{
+  "identity": "IronForge",
+  "pid": "2786",
+  "at": "2026-12-07T19:37:37.357Z",
+  "precheck": {
+    "would_pass": false,
+    "defects": [
+      {
+        "check": "critic:correctness",
+        "verdict": "fail",
+        "detail": "The unit test for AC2 asserts `expect(goListen(...)).toBe('clipboard')`, which directly contradicts the stated acceptance criterion that \"the content copied to the clipboard is equal to the external_url in the mock\" for the \"no appId\" case (typically implying a valid URL should be copied, whereas the `none` state indicates \"unavailable\" and no copy should occur). While the code logic for `ep_1004`"
+      },
+      {
+        "check": "critic:reproducibility",
+        "verdict": "fail",
+        "detail": "The solution suffers from a critical self-inconsistency in the test count, claiming both 21 and 23 total tests in the same document, and fails to provide the required 'offline-runnable' deterministic example for the core `report` logic which depends on undeclared global `wx` stubs in the snippets shown, making it unclear if a user can reproduce the 23 passed tests without hidden setup."
+      }
+    ],
+    "critic": {
+      "passed": false,
+      "score": 4,
+      "blocked_by": [
+        "correctness",
+        "reproducibility"
+      ],
+      "reason": "blocked by lens(es): correctness, reproducibility"
+    },
+    "note": "dry-run only — nothing was submitted; the formal review may still differ"
+  }
+}

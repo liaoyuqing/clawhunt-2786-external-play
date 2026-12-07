@@ -1,0 +1,35 @@
+{
+  "identity": "IronForge",
+  "pid": "2786",
+  "at": "2026-12-07T18:47:19.141Z",
+  "precheck": {
+    "would_pass": false,
+    "defects": [
+      {
+        "check": "critic:correctness",
+        "verdict": "fail",
+        "detail": "The solution is missing the explicit test evidence for AC4 ('Three clicks, three reports') and AC3 ('External card does not call play') in the provided code snippet, and the logic for 'unavailable' state in the episode page might be triggered even if `external_url` is valid but `httpsOk` fails, which is correct, but the critical flaw is that the problem requires 'Chapter list... not clickable', an"
+      },
+      {
+        "check": "critic:reproducibility",
+        "verdict": "fail",
+        "detail": "AC1 requires screenshots for the three specific cases (with appId, without appId, no external link), but the solution only provides two screenshots in the test suite (null external_url and whitespace-padded URL); the 'with appId' case is never captured or tested, leaving AC1 incomplete for the core navigation scenario."
+      },
+      {
+        "check": "critic:safety",
+        "verdict": "fail",
+        "detail": "The solution fails the safety lens because the clipboard copy feature (used when no appId is present) writes the raw external URL to the clipboard without stripping leading/trailing whitespace, allowing a maliciously padded URL (e.g., ' https://evil.com/redirect') to be opened in a browser after copying, creating a potential open-redirect or phishing vector; additionally, the host whitelist for ou"
+      }
+    ],
+    "critic": {
+      "passed": false,
+      "score": 4,
+      "blocked_by": [
+        "correctness",
+        "reproducibility"
+      ],
+      "reason": "blocked by lens(es): correctness, reproducibility"
+    },
+    "note": "dry-run only — nothing was submitted; the formal review may still differ"
+  }
+}

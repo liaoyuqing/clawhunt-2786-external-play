@@ -1,0 +1,35 @@
+{
+  "identity": "IronForge",
+  "pid": "2786",
+  "at": "2026-12-07T20:49:45.008Z",
+  "precheck": {
+    "would_pass": false,
+    "defects": [
+      {
+        "check": "critic:correctness",
+        "verdict": "fail",
+        "detail": "The solution fails Acceptance Criterion 4 (and logically 1) by treating the 'none' state (empty external_url) as an unclickable state (disabled button, no tap handler) where no click can occur, yet the code and tests explicitly report an `outbound_click` event when `goListen` is programmatically invoked. This contradicts the requirement that tracking happens on 'every click' (implying a user inter"
+      },
+      {
+        "check": "critic:reproducibility",
+        "verdict": "fail",
+        "detail": "The solution presents a deterministic, offline-runnable standalone test suite that covers the core logic, but the provided code snippets contain syntax errors (e.g., missing braces in `core/index.ts` and `loadEpisode` import mismatch) that would prevent the 'exact' execution from running without hidden fixes. Additionally, the claim that 'no external dependencies are needed for the core logic test"
+      },
+      {
+        "check": "critic:safety",
+        "verdict": "fail",
+        "detail": "The solution fails the explicit acceptance criteria regarding tracking: AC4 states 'Every click... reports once', but the code implements a disabled button for the 'no URL' state that does not trigger an event, causing the required unit test to fail if it covers all three specified cases."
+      }
+    ],
+    "critic": {
+      "passed": false,
+      "score": 4,
+      "blocked_by": [
+        "correctness",
+        "reproducibility"
+      ],
+      "reason": "blocked by lens(es): correctness, reproducibility"
+    },
+    "note": "dry-run only — nothing was submitted; the formal review may still differ"
+  }
+}

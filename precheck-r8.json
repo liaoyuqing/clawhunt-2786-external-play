@@ -1,0 +1,35 @@
+{
+  "identity": "IronForge",
+  "pid": "2786",
+  "at": "2026-12-06T12:29:15.291Z",
+  "precheck": {
+    "would_pass": false,
+    "defects": [
+      {
+        "check": "critic:correctness",
+        "verdict": "fail",
+        "detail": "The solution fails AC4 (and potentially AC2) by skipping the `outbound_click` event and clipboard copy when the `external_url` is invalid (e.g., `http://` or contains whitespace) but technically present, treating it as 'unavailable' instead of falling back to the clipboard action with the available URL, which contradicts the requirement to copy the link and report the click for every 'Go Listen' i"
+      },
+      {
+        "check": "critic:reproducibility",
+        "verdict": "fail",
+        "detail": "The solution relies on the existence of a specific GitHub repository (`liaoyuqing/clawhunt-2786-external-play`) and a specific test command (`npm run selfcheck`) that cannot be verified as executable in the absence of the actual artifact; if the repository or the `selfcheck` script is missing or does not align with the provided code snippets, the user cannot reproduce the claimed 62 passing tests."
+      },
+      {
+        "check": "critic:safety",
+        "verdict": "fail",
+        "detail": "The solution uses an unsafe substring check for the https prefix (allowing mixed-case 'HTTPS://') and allows '//' in the path segment, which enables confusing URL structures (e.g., 'https://host//x') and potential parsing edge cases for the WeChat mini program."
+      }
+    ],
+    "critic": {
+      "passed": false,
+      "score": 3,
+      "blocked_by": [
+        "correctness",
+        "reproducibility"
+      ],
+      "reason": "blocked by lens(es): correctness, reproducibility"
+    },
+    "note": "dry-run only — nothing was submitted; the formal review may still differ"
+  }
+}

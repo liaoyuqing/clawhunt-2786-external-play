@@ -1,0 +1,35 @@
+{
+  "identity": "IronForge",
+  "pid": "2786",
+  "at": "2026-12-06T18:22:06.881Z",
+  "precheck": {
+    "would_pass": false,
+    "defects": [
+      {
+        "check": "critic:correctness",
+        "verdict": "fail",
+        "detail": "The solution fails Acceptance Criterion 1 because it only claims screenshots exist in a repository link without providing the actual image files or URLs in the submission, making it impossible to verify the visual implementation of the three required states."
+      },
+      {
+        "check": "critic:reproducibility",
+        "verdict": "fail",
+        "detail": "The standalone test suite fails to run because the test file imports fixtures from `../src/fixtures`, but the fixtures module itself imports types from `../external-play` using a relative path that resolves to `src/src/external-play` instead of `src/external-play`. Additionally, the `core/index.ts` file imports from `./injected` which is not provided in the artifact, making the thin adapter layer "
+      },
+      {
+        "check": "critic:safety",
+        "verdict": "fail",
+        "detail": "The solution fails AC2 because the clipboard content is trimmed in `resolveTarget` (via `s(p.url)`) before being passed to `setClipboard`, meaning it will not strictly equal the raw `external_url` from the mock if it contains leading/trailing whitespace. Additionally, the `HOST` validation regex allows for invalid URLs (like `https:///x` with an empty host) and does not strictly enforce valid port"
+      }
+    ],
+    "critic": {
+      "passed": false,
+      "score": 4,
+      "blocked_by": [
+        "correctness",
+        "reproducibility"
+      ],
+      "reason": "blocked by lens(es): correctness, reproducibility"
+    },
+    "note": "dry-run only — nothing was submitted; the formal review may still differ"
+  }
+}

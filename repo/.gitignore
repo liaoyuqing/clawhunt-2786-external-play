@@ -1,0 +1,9 @@
+node_modules/
+miniprogram_npm/
+standalone/node_modules/
+standalone/dist/
+.DS_Store
+*.log.bak
+.env
+.env.*
+!.env.example
