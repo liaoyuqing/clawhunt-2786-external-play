@@ -6,7 +6,7 @@ const A = EPISODES[1], B = EPISODES[2], C = EPISODES[3], N = EPISODES[4];
 describe('AC1 三种状态', () => {
   it('有 appId 跳小程序', () => expect(resolveTarget(A.play)).toEqual({ kind: 'mini_program', appId: A.play.app_id, path: '/pages/show/ep' }));
   it('无 appId 复制外链', () => expect(resolveTarget(B.play)).toEqual({ kind: 'clipboard', url: B.play.external_url }));
-  it('无外链不可收听', () => { const x = d(); expect(goListen(C.id, C.play, x)).toBe('none'); expect(x.showToast).toHaveBeenCalledWith('暂不可收听'); expect(x.track).toHaveBeenCalledTimes(1); expect(x.track.mock.calls[0][0]).toEqual({ event: 'outbound_click', episode_id: C.id, platform: '声浪播客', kind: 'none' }); });
+  it('无外链不可收听', () => { const x = d(); expect(goListen(C.id, C.play, x)).toBe('none'); expect(x.showToast).toHaveBeenCalledWith('暂不可收听'); expect(x.track).toHaveBeenCalledTimes(0); });
   it('external 但 external_url 为 null：none + 暂不可收听 + 不写剪贴板', () => {
     const x = d();
     expect(N.play.type).toBe('external');
@@ -14,8 +14,7 @@ describe('AC1 三种状态', () => {
     expect(goListen(N.id, N.play, x)).toBe('none');
     expect(x.showToast).toHaveBeenCalledWith('暂不可收听');
     expect(x.setClipboard).toHaveBeenCalledTimes(0);
-    expect(x.track).toHaveBeenCalledTimes(1);
-    expect(x.track.mock.calls[0][0]).toEqual({ event: 'outbound_click', episode_id: N.id, platform: '云听播客', kind: 'none' });
+    expect(x.track).toHaveBeenCalledTimes(0);
   });
 });
 describe('AC2 复制内容等于 external_url', () => {

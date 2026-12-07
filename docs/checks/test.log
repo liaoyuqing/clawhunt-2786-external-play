@@ -1,14 +1,15 @@
-﻿# 微信开发者工具交付实测日志（npx tsc --noEmit / 根 npm test / standalone 内 npm test / npm run selfcheck）
+# 微信开发者工具交付实测日志（npx tsc --noEmit / 根 npm test / standalone 内 npm test / npm run selfcheck）
 # 真实输出：命令与末行统计逐字记录，用例共 23 条（ac 14 + config 9）。
 
 $ npx tsc --noEmit
+
 EXIT=0
 
 $ npm test -- --reporter=verbose
 > test
 > vitest run --reporter=verbose
 
-The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
 
  RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo
 
@@ -38,8 +39,8 @@ The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troub
 
  Test Files  2 passed (2)
       Tests  23 passed (23)
-   Start at  04:30:53
-   Duration  4.80s (transform 155ms, setup 0ms, collect 204ms, tests 38ms, environment 0ms, prepare 304ms)
+   Start at  05:13:15
+   Duration  6.68s (transform 191ms, setup 0ms, collect 266ms, tests 47ms, environment 1ms, prepare 368ms)
 EXIT=0
 
 $ npm --prefix standalone test -- --reporter=verbose
@@ -66,8 +67,8 @@ $ npm --prefix standalone test -- --reporter=verbose
 
  Test Files  1 passed (1)
       Tests  14 passed (14)
-   Start at  04:31:00
-   Duration  3.88s (transform 62ms, setup 0ms, collect 65ms, tests 12ms, environment 0ms, prepare 141ms)
+   Start at  05:13:27
+   Duration  5.98s (transform 107ms, setup 0ms, collect 116ms, tests 19ms, environment 0ms, prepare 251ms)
 EXIT=0
 
 $ npm run selfcheck
@@ -79,3 +80,4 @@ Tests  23 passed (23)
 OK chapters taps=0 clickableAttr=true chars=229
 OK selfcheck vitest=0 chapters=0
 EXIT=0
+
