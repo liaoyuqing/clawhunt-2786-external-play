@@ -18,5 +18,5 @@ export function report(ev: object): void {
   const Q = 'outbound_click_queue', old = (wx.getStorageSync(Q) as unknown[]) || [];
   wx.setStorageSync(Q, old.concat([ev]).slice(-100));
   const u = loadConfig().url;
-  if (u) wx.request({ url: u, method: 'POST', data: ev as WechatMiniprogram.IAnyObject, fail: () => undefined });
+  if (u) wx.request({ url: u, method: 'POST', header: { 'content-type': 'application/json' }, data: ev as WechatMiniprogram.IAnyObject, fail: () => undefined });
 }

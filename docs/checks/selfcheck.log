@@ -13,12 +13,12 @@
  ✓ tests/ac.test.ts > 校验 > 拒越界端口/无 TLD/userinfo
  ✓ tests/ac.test.ts > 校验 > appId 为 wx 加 16 位十六进制
  ✓ tests/ac.test.ts > 校验 > 上报白名单为空即不发请求
- ✓ tests/ac.test.ts > 校验 > 带空白外链仍复制裁剪后的值
+ ✓ tests/ac.test.ts > 校验 > 带空白外链不可收听
 
  Test Files  1 passed (1)
       Tests  13 passed (13)
-   Start at  08:21:47
-   Duration  3.64s (transform 60ms, setup 0ms, collect 69ms, tests 10ms, environment 0ms, prepare 129ms)
+   Start at  08:32:04
+   Duration  3.67s (transform 68ms, setup 0ms, collect 85ms, tests 12ms, environment 0ms, prepare 142ms)
 
 The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
 

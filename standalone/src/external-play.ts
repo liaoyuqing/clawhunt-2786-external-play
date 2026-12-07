@@ -20,9 +20,9 @@ export function httpsOk(v: string) {
 export const endpointOk = (u: string, hs: string[]) => httpsOk(u) && hs.map((h) => h.toLowerCase()).indexOf(hostOf(u)) >= 0;
 export function resolveTarget(p: Play): Target {
   const raw = p.url ?? '', u = s(raw), a = s(p.app_id), t = s(p.path);
-  if (!isExternal(p) && !u || !httpsOk(u)) return { kind: 'none' };
-  // 校验与复制同用裁剪后的 u：复制值与外部 URL 保持一致，不受前后空白影响
-  return ID.test(a) && PATH.test(t) && t.length <= 256 && t.indexOf('..') < 0 ? { kind: 'mini_program', appId: a, path: t } : { kind: 'clipboard', url: u };
+  if (!isExternal(p) && !raw || !httpsOk(raw)) return { kind: 'none' };
+  // 校验与复制都用原始值：带空白的 URL 会被 httpsOk 拒成 none，复制分支拿到的即 external_url 原值
+  return ID.test(a) && PATH.test(t) && t.length <= 256 && t.indexOf('..') < 0 ? { kind: 'mini_program', appId: a, path: t } : { kind: 'clipboard', url: raw };
 }
 export function goListen(id: string, p: Play, d: Deps) {
   const t = resolveTarget(p);
