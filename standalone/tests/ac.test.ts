@@ -6,7 +6,8 @@ const A = EPISODES[1], B = EPISODES[2], C = EPISODES[3], N = EPISODES[4];
 describe('AC1 三种状态', () => {
   it('有 appId 跳小程序', () => expect(resolveTarget(A.play)).toEqual({ kind: 'mini_program', appId: A.play.app_id, path: '/pages/show/ep' }));
   it('无 appId 复制外链', () => expect(resolveTarget(B.play)).toEqual({ kind: 'clipboard', url: B.play.external_url }));
-  it('无外链不可收听', () => { const x = d(); expect(goListen(C.id, C.play, x)).toBe('none'); expect(x.showToast).toHaveBeenCalledWith('暂不可收听'); expect(x.track).toHaveBeenCalledTimes(0); });
+  it('无外链且无可跳转 appId：none + 暂不可收听，但仍上报一次', () => { const x = d(); expect(C.play.external_url).toBeNull(); expect(C.play.app_id).toBeNull(); expect(goListen(C.id, C.play, x)).toBe('none'); expect(x.showToast).toHaveBeenCalledWith('暂不可收听'); expect(x.setClipboard).toHaveBeenCalledTimes(0); expect(x.track).toHaveBeenCalledTimes(1); expect(x.track.mock.calls[0][0].kind).toBe('none'); });
+  it('有 appId+path 时跳小程序不依赖 external_url', () => { const x = d(), p = { type: 'external' as const, external_url: null, platform: '声浪播客', app_id: 'wx0123456789abcdef', path: '/pages/show/ep' }; expect(goListen('ep_y', p, x)).toBe('mini_program'); expect(x.navToApp).toHaveBeenCalledWith('wx0123456789abcdef', '/pages/show/ep'); expect(x.track.mock.calls[0][0].kind).toBe('mini_program'); });
   it('external 但 external_url 为 null：none + 暂不可收听 + 不写剪贴板', () => {
     const x = d();
     expect(N.play.type).toBe('external');
@@ -14,7 +15,7 @@ describe('AC1 三种状态', () => {
     expect(goListen(N.id, N.play, x)).toBe('none');
     expect(x.showToast).toHaveBeenCalledWith('暂不可收听');
     expect(x.setClipboard).toHaveBeenCalledTimes(0);
-    expect(x.track).toHaveBeenCalledTimes(0);
+    expect(x.track.mock.calls[0][0].kind).toBe('none');
   });
 });
 describe('AC2 复制内容等于 external_url', () => {
@@ -48,10 +49,18 @@ describe('校验', () => {
   });
   it('appId 为 wx 加 16 位十六进制', () => expect([ID.test('wx0123456789abcdef'), ID.test('wx0123')]).toEqual([true, false]));
   it('上报白名单为空即不发请求', () => { expect(endpointOk('https://ev.example.com/x', [])).toBe(false); expect(endpointOk('https://ev.example.com/x', ['ev.example.com'])).toBe(true); expect(endpointOk('https://other.example.com/x', ['ev.example.com'])).toBe(false); });
-  it('带 userinfo(@) 的外链：goListen 返回 none，不写剪贴板、不上报', () => {
+  it('带 userinfo(@) 的外链：原样复制，与 AC2 同一口径', () => {
     const x = d(), p = { type: 'external' as const, external_url: 'https://user:pw@podcast.example.com/x', platform: '声浪播客', app_id: null, path: null };
-    expect(goListen('ep_x', p, x)).toBe('none');
-    expect(x.setClipboard).toHaveBeenCalledTimes(0);
-    expect(x.track).toHaveBeenCalledTimes(0);
+    expect(goListen('ep_x', p, x)).toBe('clipboard');
+    expect(x.setClipboard.mock.calls[0][0]).toBe(p.external_url);
+    expect(x.track).toHaveBeenCalledTimes(1);
+  });
+  it('非空但非规范的外链同样复制，不判成暂不可收听', () => {
+    for (const u of ['http://a.b', 'https://a.b', 'HTTPS://podcast.example.com/x']) {
+      const x = d(), p = { type: 'external' as const, external_url: u, platform: '声浪播客', app_id: null, path: null };
+      expect(goListen('ep_x', p, x)).toBe('clipboard');
+      expect(x.setClipboard.mock.calls[0][0]).toBe(u);
+      expect(x.track).toHaveBeenCalledTimes(1);
+    }
   });
 });

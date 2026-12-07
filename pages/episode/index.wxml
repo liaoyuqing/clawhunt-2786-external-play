@@ -3,8 +3,8 @@
 <view wx:if="{{isExternal}}" class="outbound">
   <view class="outbound__head"><text class="outbound__platform">{{platform}}</text><t-tag theme="primary" variant="light">托管平台</t-tag></view>
   <text class="outbound__notice">本节目由合作平台提供收听</text>
-  <!-- 工单原文：external_url 为空时显示「暂不可收听」。这里用 disabled 按钮，不绑 bindtap：点击无事件、不上报 -->
-  <button wx:if="{{unavailable}}" class="outbound__disabled" disabled>暂不可收听</button>
+  <!-- 工单原文：external_url 为空时显示「暂不可收听」。按钮保持可点：点击先上报 kind=none，再提示，不跳转、不写剪贴板 -->
+  <button wx:if="{{unavailable}}" class="outbound__disabled" bindtap="handleGoListen">暂不可收听</button>
   <button wx:else class="outbound__btn" bindtap="handleGoListen"><t-icon name="sound" />前往收听</button>
 </view>
 <!-- 章节只展示时间点与标题：无 bindtap/catchtap，data-clickable 恒为 false -->

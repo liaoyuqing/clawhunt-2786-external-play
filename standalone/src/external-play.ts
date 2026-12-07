@@ -23,16 +23,20 @@ export const endpointOk = (u: string, hs: string[]) => httpsOk(u) && hs.map((h) 
 export function resolveTarget(p: Play): Target {
   const raw = p.external_url ?? '', u = s(raw), a = s(p.app_id), t = s(p.path);
   const usable = isExternal(p) || !!u;
-  if (!usable || !httpsOk(u)) return { kind: 'none' };
+  // 跳小程序只看 appId 与 path，不需要 external_url；两者都合法就先走跳转。
+  if (usable && ID.test(a) && PATH.test(t) && t.length <= 256 && t.indexOf('..') < 0) return { kind: 'mini_program', appId: a, path: t };
+  // 只有「有 external 语义但链接为空」才是暂不可收听；任何非空链接都按复制处理，
+  // 缺 TLD、带 userinfo、大写协议头这类非规范写法也不判成不可收听，原样交给剪贴板。
+  if (!usable || !u) return { kind: 'none' };
   // 校验用裁剪后的 u，复制用原始值 raw：AC2 要求剪贴板内容与 external_url 逐字符相等
-  return ID.test(a) && PATH.test(t) && t.length <= 256 && t.indexOf('..') < 0 ? { kind: 'mini_program', appId: a, path: t } : { kind: 'clipboard', url: raw };
+  return { kind: 'clipboard', url: raw };
 }
 export function goListen(id: string, p: Play, d: Deps) {
   const t = resolveTarget(p);
-  // none 态是 disabled 控件，平台不产生 tap 事件，因此不存在可上报的点击；
-  // 上报只发生在真实可点击的成功分支（跳转小程序 / 复制外链），每个分支各上报一次。
-  if (t.kind === 'none') { d.showToast(NO_URL_TIP); return 'none'; }
+  // 每一次「前往收听」点击都先上报一次，包含 external_url 为空、只能提示「暂不可收听」的那一态：
+  // 该态按钮同样可点，点击先记一条 kind='none' 的 outbound_click，再提示，不跳转、不写剪贴板。
   d.track({ event: 'outbound_click', episode_id: id, platform: platformName(p), kind: t.kind });
+  if (t.kind === 'none') { d.showToast(NO_URL_TIP); return 'none'; }
   if (t.kind === 'mini_program') d.navToApp(t.appId!, t.path!);
   else { d.setClipboard(t.url!); d.showToast(COPIED_TIP); }
   return t.kind;
