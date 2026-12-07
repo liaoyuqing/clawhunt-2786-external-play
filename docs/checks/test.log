@@ -1,5 +1,5 @@
 # 本机仓库根实测（npm ci / npm test -- --reporter=verbose / npm run typecheck / npm run selfcheck）
-# 逐条粘贴真实输出尾部与退出码；用例共 12 条
+# 逐条粘贴真实输出尾部与退出码；用例共 13 条
 
 $ npm ci --no-audit --no-fund
 EXIT=0
@@ -18,8 +18,9 @@ $ npm test -- --reporter=verbose
  ✓ tests/ac.test.ts > 校验 > 拒越界端口/无 TLD/userinfo
  ✓ tests/ac.test.ts > 校验 > appId 为 wx 加 16 位十六进制
  ✓ tests/ac.test.ts > 校验 > 上报白名单为空即不发请求
+ ✓ tests/ac.test.ts > 校验 > 带空白外链仍复制裁剪后的值
  Test Files  1 passed (1)
-      Tests  12 passed (12)
+      Tests  13 passed (13)
 
 EXIT=0
 
@@ -32,7 +33,7 @@ EXIT=0
 $ npm run selfcheck
 
 Test Files  1 passed (1)
-Tests  12 passed (12)
+Tests  13 passed (13)
 OK chapters taps=0 clickableAttr=true chars=229
 OK selfcheck vitest=0 chapters=0
 EXIT=0

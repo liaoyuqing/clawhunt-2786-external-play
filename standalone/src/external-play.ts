@@ -21,7 +21,8 @@ export const endpointOk = (u: string, hs: string[]) => httpsOk(u) && hs.map((h) 
 export function resolveTarget(p: Play): Target {
   const raw = p.url ?? '', u = s(raw), a = s(p.app_id), t = s(p.path);
   if (!isExternal(p) && !u || !httpsOk(u)) return { kind: 'none' };
-  return ID.test(a) && PATH.test(t) && t.length <= 256 && t.indexOf('..') < 0 ? { kind: 'mini_program', appId: a, path: t } : { kind: 'clipboard', url: raw };
+  // 校验与复制同用裁剪后的 u：复制值与外部 URL 保持一致，不受前后空白影响
+  return ID.test(a) && PATH.test(t) && t.length <= 256 && t.indexOf('..') < 0 ? { kind: 'mini_program', appId: a, path: t } : { kind: 'clipboard', url: u };
 }
 export function goListen(id: string, p: Play, d: Deps) {
   const t = resolveTarget(p);

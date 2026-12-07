@@ -31,4 +31,5 @@ describe('校验', () => {
   });
   it('appId 为 wx 加 16 位十六进制', () => expect([ID.test('wx0123456789abcdef'), ID.test('wx0123')]).toEqual([true, false]));
   it('上报白名单为空即不发请求', () => { expect(endpointOk('https://ev.example.com/x', [])).toBe(false); expect(endpointOk('https://ev.example.com/x', ['ev.example.com'])).toBe(true); expect(endpointOk('https://other.example.com/x', ['ev.example.com'])).toBe(false); });
+  it('带空白外链仍复制裁剪后的值', () => { const x = d(); expect(goListen(B.id, { ...B.play, url: ' ' + B.play.url + ' ' }, x)).toBe('clipboard'); expect(x.setClipboard.mock.calls[0][0]).toBe(B.play.url); });
 });
