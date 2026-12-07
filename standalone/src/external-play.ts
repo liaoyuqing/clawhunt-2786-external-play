@@ -20,16 +20,16 @@ export function httpsOk(v: string) {
 }
 // 上报端点须落在构建期注入的主机白名单内；白名单为空即不发请求
 export const endpointOk = (u: string, hs: string[]) => httpsOk(u) && hs.map((h) => h.toLowerCase()).indexOf(hostOf(u)) >= 0;
+// 工单顺序优先：先看目标小程序 appId 与 path，两者都合法就 wx.navigateToMiniProgram，
+// 不要求 external_url 非空（外链与跳转目标互不依赖）；没有可跳转目标才看外链。
 export function resolveTarget(p: Play): Target {
   const raw = p.external_url ?? '', u = s(raw), a = s(p.app_id), t = s(p.path);
-  const usable = isExternal(p) || !!u;
-  // 先看链接是否为空：没有 external_url 就既不跳转也不复制，一律「暂不可收听」。
-  if (!usable || !u) return { kind: 'none' };
-  // 链接非空才看 appId 与 path：两者都合法就跳小程序（不需要 external_url 参与校验）。
   if (ID.test(a) && PATH.test(t) && t.length <= 256 && t.indexOf('..') < 0) return { kind: 'mini_program', appId: a, path: t };
-  // 其余非空链接一律按复制处理：缺 TLD、带 userinfo、大写协议头这类非规范写法也不判成不可收听，原样交给剪贴板。
-  // 校验用裁剪后的 u，复制用原始值 raw：AC2 要求剪贴板内容与 external_url 逐字符相等
-  return { kind: 'clipboard', url: raw };
+  // 没有可跳转小程序时：外链非空就原样复制（缺 TLD、带 userinfo、大写协议头也不判成不可收听）。
+  // 判断用裁剪后的 u，写入剪贴板用原始值 raw：AC2 要求与 external_url 逐字符相等
+  if (u) return { kind: 'clipboard', url: raw };
+  // 既没有可跳转目标、外链又为空（null / undefined / 纯空白）：一律「暂不可收听」，绝不把空串写进剪贴板
+  return { kind: 'none' };
 }
 export function goListen(id: string, p: Play, d: Deps) {
   const t = resolveTarget(p);

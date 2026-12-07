@@ -1,12 +1,12 @@
 # 会员空间 · 外部托管节目（小程序演示）
 
-微信原生 + TypeScript + TDesign。节目页在 `play.type = 'external'` 时隐藏主播放按钮，改出「前往收听」卡片：`play.external_url` 非空且配置了目标 appId 与 path 时 `wx.navigateToMiniProgram`，非空但没有可用 appId+path 时把 `play.external_url` 原样复制进剪贴板并提示「链接已复制，可在浏览器或播客 App 中打开」；只有 `external_url` 为空、且没有可跳转的 appId+path 时才显示「暂不可收听」——该按钮**同样可点**，点击先上报一条 `kind: 'none'` 的 `outbound_click`，再提示，不跳转、不写剪贴板。因此每次点击「前往收听」（含不可收听态）都恰好上报一次，与 AC4 一致。校验一律用规范化后的值，写剪贴板用的仍是下发的原始字符串，因此与下发的 `play.external_url` 逐字相等；缺 TLD、带 userinfo、大写协议头这类非规范写法不判成不可收听，仍原样复制。列表页 external 卡片按钮为「去收听」，点击只进节目页，绝不调用全局播放器。章节列表只显示时间点与标题：`chaptersView` 给每项 `clickable: false`，WXML 章节容器不含任何 `bindtap` / `catchtap`，`scripts/check-chapters.mjs` 静态断言 taps=0。
+微信原生 + TypeScript + TDesign。节目页在 `play.type = 'external'` 时隐藏主播放按钮，改出「前往收听」卡片：配置了目标小程序 appId 与 path（且 appId、path 合法）时 `wx.navigateToMiniProgram`——不要求 `external_url` 非空，非空但没有可用 appId+path 时把 `play.external_url` 原样复制进剪贴板并提示「链接已复制，可在浏览器或播客 App 中打开」；只有 `external_url` 为空、且没有可跳转的 appId+path 时才显示「暂不可收听」——该按钮**同样可点**，点击先上报一条 `kind: 'none'` 的 `outbound_click`，再提示，不跳转、不写剪贴板。因此每次点击「前往收听」（含不可收听态）都恰好上报一次，与 AC4 一致。校验一律用规范化后的值，写剪贴板用的仍是下发的原始字符串，因此与下发的 `play.external_url` 逐字相等；缺 TLD、带 userinfo、大写协议头这类非规范写法不判成不可收听，仍原样复制。列表页 external 卡片按钮为「去收听」，点击只进节目页，绝不调用全局播放器。章节列表只显示时间点与标题：`chaptersView` 给每项 `clickable: false`，WXML 章节容器不含任何 `bindtap` / `catchtap`，`scripts/check-chapters.mjs` 静态断言 taps=0。
 
 ## 目录
 
 | 路径 | 说明 |
 | --- | --- |
-| `standalone/` | **可独立 npm test 的纯逻辑包**：`src/external-play.ts` 判定与动作、`src/fixtures.ts` 桩数据、`tests/ac.test.ts` 17 条用例，零 wx 依赖 |
+| `standalone/` | **可独立 npm test 的纯逻辑包**：`src/external-play.ts` 判定与动作、`src/fixtures.ts` 桩数据、`tests/ac.test.ts` 18 条用例，零 wx 依赖 |
 | `core/index.ts` | 小程序薄适配层：re-export standalone + `loadConfig` / `loadEpisodes` / `loadEpisode` / `playerStore` / `report` |
 | `core/injected.ts` | 构建期注入槽位，由 `npm run config:gen` 从环境变量生成，仓库内恒为空 |
 | `pages/episode/` | 节目页：`index.ts` 接线、`index.wxml` 卡片与章节、`index.wxss` |
@@ -19,7 +19,7 @@
 ## 运行
 
 ```bash
-npm ci && npm test     # vitest：26 passed（ac 17 + config 9）
+npm ci && npm test     # vitest：27 passed（ac 18 + config 9）
 npm run typecheck      # tsc --noEmit：无输出
 npm run selfcheck      # vitest + check-chapters，写 docs/checks/selfcheck.log
 npm run test:standalone # 只跑 standalone（不依赖仓库其余文件）
@@ -29,9 +29,9 @@ npm run test:standalone # 只跑 standalone（不依赖仓库其余文件）
 
 ## 接口与配置
 
-接口先用 mock：`standalone/src/fixtures.ts` 的 `EPISODES` 是虚构桩数据，共 5 条（`ep_1001` 自有音频、`ep_1003` 有 appId、`ep_1004` 无 appId、`ep_1005` 无 appId 且 `external_url` 为空、`ep_1006` 是 `type: 'external'` 且 `external_url: null`），不含任何真实密钥。「链接为空即使有 appId 也不跳转」由用例内联构造的 appId+path + `external_url: null` 样本覆盖（`none` + 提示「暂不可收听」+ 仍上报 `kind:'none'`）；`ep_1006` 与用例「external 但 external_url 为 null」配套：`goListen` 返回 `none`、提示「暂不可收听」、`setClipboard` 零次调用，但仍上报一次 `kind: 'none'`。
+接口先用 mock：`standalone/src/fixtures.ts` 的 `EPISODES` 是虚构桩数据，共 5 条（`ep_1001` 自有音频、`ep_1003` 有 appId、`ep_1004` 无 appId、`ep_1005` 无 appId 且 `external_url` 为空、`ep_1006` 是 `type: 'external'` 且 `external_url: null`），不含任何真实密钥。跳转只看 appId 与 path：用例内联构造合法 appId+path 且 `external_url: null` 的样本，断言 `goListen` 返回 `mini_program`、`navToApp` 收到该 appId/path、`setClipboard` 零次调用；`ep_1006` 与用例「external 但 external_url 为 null」配套：没有可用 appId，`goListen` 返回 `none`、提示「暂不可收听」、`setClipboard` 零次调用，仍上报一次 `kind: 'none'`。另有「`external_url` 字段缺失（undefined）」用例，断言既不写剪贴板也不把 undefined 写进剪贴板。
 
-配置只来自**构建期环境变量**：`npm run config:gen`（`scripts/gen-config.mjs`）把 `MINI_APP_ID` / `MINI_EVENT_ENDPOINT` / `MINI_EVENT_ENDPOINT_HOSTS` 写进 `core/injected.ts` 的 `INJ`，代码里不写死。运行期不读 `process.env`，也**不调用 `wx.getExtConfigSync`**（扩展配置整条链路已移除）；注入槽未配置时生成 `{ id: '', url: '', hosts: [] }`，即 appId 与端点都是空串、白名单为空数组，此时一个上报请求都不会发出。用例 `tests/config.test.ts` 用「`getExtConfigSync` 一旦被调用就抛错」的假 `wx` 证明这一点：
+配置只来自**构建期环境变量**：`npm run config:gen`（`scripts/gen-config.mjs`）把 `MINI_APP_ID` / `MINI_EVENT_ENDPOINT` / `MINI_EVENT_ENDPOINT_HOSTS` 写进 `core/injected.ts` 的 `INJ`，代码里不写死。运行期不读 `process.env`，也**不调用 `wx.getExtConfigSync`**（扩展配置整条链路已移除）；注入槽未配置时生成 `{ id: '', url: '', hosts: [] }`，即 appId 与端点都是空串、白名单为空数组，`report()` 每次调用都重新执行 `loadConfig()` 再发请求，因此白名单是**每次发送前**复核，而不是只在模块加载时判一次。此时一个上报请求都不会发出。用例 `tests/config.test.ts` 用「`getExtConfigSync` 一旦被调用就抛错」的假 `wx` 证明这一点：
 
 | 变量 | 用途 | 缺省行为 |
 | --- | --- | --- |

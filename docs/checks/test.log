@@ -17,7 +17,8 @@ $ npm test -- --reporter=verbose
  ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId 跳小程序
  ✓ tests/ac.test.ts > AC1 三种状态 > 无 appId 复制外链
  ✓ tests/ac.test.ts > AC1 三种状态 > 无外链且无可跳转 appId：none + 暂不可收听，但仍上报一次
- ✓ tests/ac.test.ts > AC1 三种状态 > external_url 为空即使有 appId 也不跳转：一律暂不可收听
+ ✓ tests/ac.test.ts > AC1 三种状态 > external_url 为空但有合法 appId+path：仍跳小程序，不看外链
+ ✓ tests/ac.test.ts > AC1 三种状态 > external_url 字段缺失（undefined）且无 appId：none、剪贴板 0 次、写不进 undefined
  ✓ tests/ac.test.ts > AC1 三种状态 > external 但 external_url 为 null：none + 暂不可收听 + 不写剪贴板
  ✓ tests/ac.test.ts > AC2 复制内容等于 external_url > 剪贴板逐字符相等
  ✓ tests/ac.test.ts > AC3 external 不调全局播放器 > 只跳节目页
@@ -42,9 +43,9 @@ $ npm test -- --reporter=verbose
  ✓ tests/config.test.ts > 本地队列只存白名单字段且有体积上限 > 队列最多保留 100 条
 
  Test Files  2 passed (2)
-      Tests  26 passed (26)
-   Start at  06:55:56
-   Duration  4.26s (transform 172ms, setup 0ms, collect 232ms, tests 42ms, environment 1ms, prepare 327ms)
+      Tests  27 passed (27)
+   Start at  07:15:18
+   Duration  4.61s (transform 176ms, setup 0ms, collect 242ms, tests 45ms, environment 1ms, prepare 323ms)
 
 EXIT=0
 
@@ -60,7 +61,8 @@ $ npm --prefix standalone test -- --reporter=verbose
  ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId 跳小程序
  ✓ tests/ac.test.ts > AC1 三种状态 > 无 appId 复制外链
  ✓ tests/ac.test.ts > AC1 三种状态 > 无外链且无可跳转 appId：none + 暂不可收听，但仍上报一次
- ✓ tests/ac.test.ts > AC1 三种状态 > external_url 为空即使有 appId 也不跳转：一律暂不可收听
+ ✓ tests/ac.test.ts > AC1 三种状态 > external_url 为空但有合法 appId+path：仍跳小程序，不看外链
+ ✓ tests/ac.test.ts > AC1 三种状态 > external_url 字段缺失（undefined）且无 appId：none、剪贴板 0 次、写不进 undefined
  ✓ tests/ac.test.ts > AC1 三种状态 > external 但 external_url 为 null：none + 暂不可收听 + 不写剪贴板
  ✓ tests/ac.test.ts > AC2 复制内容等于 external_url > 剪贴板逐字符相等
  ✓ tests/ac.test.ts > AC3 external 不调全局播放器 > 只跳节目页
@@ -76,9 +78,9 @@ $ npm --prefix standalone test -- --reporter=verbose
  ✓ tests/ac.test.ts > 校验 > 非空但非规范的外链同样复制，不判成暂不可收听
 
  Test Files  1 passed (1)
-      Tests  17 passed (17)
-   Start at  06:56:03
-   Duration  4.53s (transform 76ms, setup 0ms, collect 83ms, tests 19ms, environment 0ms, prepare 168ms)
+      Tests  18 passed (18)
+   Start at  07:15:26
+   Duration  4.25s (transform 70ms, setup 0ms, collect 77ms, tests 17ms, environment 0ms, prepare 159ms)
 
 EXIT=0
 
@@ -89,7 +91,7 @@ $ npm run selfcheck
 > node scripts/selfcheck.mjs
 
 Test Files  2 passed (2)
-Tests  26 passed (26)
+Tests  27 passed (27)
 OK chapters taps=0 clickableAttr=true chars=229
 OK selfcheck vitest=0 chapters=0
 
