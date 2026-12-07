@@ -1,24 +1,25 @@
 # 匿名归档复跑（不依赖本机 git 传输）：从 codeload 下载公开仓库 tar.gz 到空目录后执行
 # 目标：证明交付物本身可复现，而不是只在作者机器上能跑
-# 记录对象：commit ce07ecbaf33b2aa26eb13e46357a3f3777a019fa / tree 9e168fa832ff195858778fcdc570a9c94b3ae15c（即本文件所在提交的父提交；后续提交只改本文件文字，不含代码变更）
+# 记录对象：commit 787cea2d4e7dd7c8eed5b2d6e5c025787a066896 / tree ad6b7df55ece135ba7a18f8a7db12dcefdd70554（即本文件所在提交的父提交；后续提交只改本文件文字，不含代码变更）
 # 说明：codeload 的 tar.gz 会带上以提交 sha 命名的目录前缀与文件时间戳，因此字节数与 sha256 随提交变化；下表是上面这个 commit 的实测值，复算按同样命令即可。
+# 说明：该 commit 由 repo-queue 的 REST 兜底按工作区字节推送，故归档里 standalone/src/external-play.ts 的行尾是 CRLF；紧随的提交按仓库 blob 存储为 LF，两者内容逐字符相同，用例与类型检查在两种行尾下均通过。
 
-$ curl -sL https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/refs/heads/main -o anon.tar.gz
-HTTP 200, 109114 bytes
+$ curl -sL https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/787cea2d4e7dd7c8eed5b2d6e5c025787a066896 -o anon.tar.gz
+HTTP 200, 110846 bytes
 $ sha256sum anon.tar.gz
-da8ee7506be474df54ed44ef35f7ac483a3973eb550a1c7e3aea46511212bcba  anon.tar.gz
-$ tar -xzf anon.tar.gz && cd clawhunt-2786-external-play-main
+3b59eb736fddfad1660f325a71c35d6ff7e4e6d53d3f984df8455fc8ff672fd5  anon.tar.gz
+$ tar -xzf anon.tar.gz && cd clawhunt-2786-external-play-787cea2d4e7dd7c8eed5b2d6e5c025787a066896
 
 $ cd standalone && npm install && npm test
 Test Files  1 passed (1)
-     Tests  15 passed (15)
+     Tests  14 passed (14)
 EXIT=0
 
 $ cd .. && npm ci --no-audit --no-fund
 EXIT=0
 $ npm test
 Test Files  2 passed (2)
-     Tests  21 passed (21)
+     Tests  23 passed (23)
 EXIT=0
 $ npm run typecheck
 > typecheck
@@ -27,7 +28,7 @@ $ npm run typecheck
 EXIT=0
 $ npm run selfcheck
 Test Files  2 passed (2)
-Tests  21 passed (21)
+Tests  23 passed (23)
 OK chapters taps=0 clickableAttr=true chars=229
 OK selfcheck vitest=0 chapters=0
 EXIT=0

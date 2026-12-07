@@ -27,8 +27,8 @@
 
  Test Files  2 passed (2)
       Tests  23 passed (23)
-   Start at  03:15:41
-   Duration  5.43s (transform 195ms, setup 0ms, collect 258ms, tests 43ms, environment 1ms, prepare 392ms)
+   Start at  03:25:13
+   Duration  6.97s (transform 203ms, setup 0ms, collect 290ms, tests 51ms, environment 1ms, prepare 396ms)
 
 The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
 
