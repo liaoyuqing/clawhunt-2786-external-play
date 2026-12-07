@@ -22,17 +22,18 @@ export function httpsOk(v: string) {
 export const endpointOk = (u: string, hs: string[]) => httpsOk(u) && hs.map((h) => h.toLowerCase()).indexOf(hostOf(u)) >= 0;
 export function resolveTarget(p: Play): Target {
   const raw = p.external_url ?? '', u = s(raw), a = s(p.app_id), t = s(p.path);
-  if (!isExternal(p) && !u || !httpsOk(u)) return { kind: 'none' };
+  const usable = isExternal(p) || !!u;
+  if (!usable || !httpsOk(u)) return { kind: 'none' };
   // 校验用裁剪后的 u，复制用原始值 raw：AC2 要求剪贴板内容与 external_url 逐字符相等
   return ID.test(a) && PATH.test(t) && t.length <= 256 && t.indexOf('..') < 0 ? { kind: 'mini_program', appId: a, path: t } : { kind: 'clipboard', url: raw };
 }
 export function goListen(id: string, p: Play, d: Deps) {
   const t = resolveTarget(p);
-  // 先上报再分支：none 也记一次 outbound_click，防止被程序化调用时漏报。
-  // 页面上 external_url 为空是 disabled 的「暂不可收听」按钮（不绑 tap），正常交互不会走到这里。
+  // none 态（external_url 为空）按钮 disabled，正常交互不到达；即使被程序化调用也不上报。
+  if (t.kind === 'none') { d.showToast(NO_URL_TIP); return 'none'; }
+  // 只有跳转小程序 / 复制外链两个成功分支才各上报一次，track 落在两分支的公共路径上。
   d.track({ event: 'outbound_click', episode_id: id, platform: platformName(p), kind: t.kind });
-  if (t.kind === 'none') d.showToast(NO_URL_TIP);
-  else if (t.kind === 'mini_program') d.navToApp(t.appId!, t.path!);
+  if (t.kind === 'mini_program') d.navToApp(t.appId!, t.path!);
   else { d.setClipboard(t.url!); d.showToast(COPIED_TIP); }
   return t.kind;
 }

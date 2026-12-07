@@ -1,10 +1,16 @@
-# 本机实测：$ npm ci --no-audit --no-fund / $ npm test -- --reporter=verbose / $ npm run typecheck / $ npm run selfcheck
-# 逐条粘贴真实输出；根用例 23 条（ac 14 + config 9），standalone 用例 14 条
+# 微信开发者工具交付实测日志（npx tsc --noEmit / 根 npm test / standalone 内 npm test / npm run selfcheck）
+# 真实输出：命令与末行统计逐字记录，用例共 23 条（ac 14 + config 9）。
 
-$ npm ci --no-audit --no-fund
+$ npx tsc --noEmit
 EXIT=0
 
 $ npm test -- --reporter=verbose
+
+> test
+> vitest run --reporter=verbose
+
+
+ RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo
 
  ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId 跳小程序
  ✓ tests/ac.test.ts > AC1 三种状态 > 无 appId 复制外链
@@ -29,12 +35,23 @@ $ npm test -- --reporter=verbose
  ✓ tests/config.test.ts > 本地队列只存白名单字段且有体积上限 > 未知字段被丢弃、platform 截到 64 字符，队列里只剩四个白名单字段
  ✓ tests/config.test.ts > 本地队列只存白名单字段且有体积上限 > 非字符串值置空、序列化后超过 2000 字符的事件整条丢弃（不落队列也不上报）
  ✓ tests/config.test.ts > 本地队列只存白名单字段且有体积上限 > 队列最多保留 100 条
+
  Test Files  2 passed (2)
       Tests  23 passed (23)
+   Start at  03:51:04
+   Duration  6.71s (transform 195ms, setup 0ms, collect 257ms, tests 42ms, environment 1ms, prepare 332ms)
 
 EXIT=0
 
-$ cd standalone && npm install && npm test -- --reporter=verbose
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+$ npm --prefix standalone test -- --reporter=verbose
+
+> test
+> vitest run --reporter=verbose
+
+
+ RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo/standalone
 
  ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId 跳小程序
  ✓ tests/ac.test.ts > AC1 三种状态 > 无 appId 复制外链
@@ -50,22 +67,21 @@ $ cd standalone && npm install && npm test -- --reporter=verbose
  ✓ tests/ac.test.ts > 校验 > 只认小写 https:// 协议头：大写与协议相对 URL 一律拒
  ✓ tests/ac.test.ts > 校验 > appId 为 wx 加 16 位十六进制
  ✓ tests/ac.test.ts > 校验 > 上报白名单为空即不发请求
+
  Test Files  1 passed (1)
       Tests  14 passed (14)
+   Start at  03:51:19
+   Duration  5.16s (transform 81ms, setup 0ms, collect 87ms, tests 15ms, environment 0ms, prepare 180ms)
 
-EXIT=0
-
-$ npm run typecheck
-
-> typecheck
-> tsc --noEmit
 EXIT=0
 
 $ npm run selfcheck
+
+> selfcheck
+> node scripts/selfcheck.mjs
 
 Test Files  2 passed (2)
 Tests  23 passed (23)
 OK chapters taps=0 clickableAttr=true chars=229
 OK selfcheck vitest=0 chapters=0
 EXIT=0
-

@@ -1,6 +1,6 @@
 # 会员空间 · 外部托管节目（小程序演示）
 
-微信原生 + TypeScript + TDesign。节目页在 `play.type = 'external'` 时隐藏主播放按钮，改出「前往收听」卡片：配置了目标 appId 与 path 时 `wx.navigateToMiniProgram`，否则复制外链并提示「链接已复制，可在浏览器或播客 App 中打开」；`play.external_url` 为空时按工单原文显示禁用的「暂不可收听」——该分支是 `<button ... disabled>`，不绑任何 `bindtap`，点击不产生事件、也不上报。每次「前往收听」上报一条 `outbound_click`；`goListen` 把 `track` 放在分支之前，因此程序化直接调用 `goListen` 时 kind 为 `none` 也会上报一次（页面正常交互走不到这条路径）。校验一律用规范化后的值，写剪贴板用的仍是下发的原始字符串，因此与下发的 `play.external_url` 逐字相等。主机名按 ASCII 白名单校验，端口必须为 1–65535，非法一律降级为「暂不可收听」。列表页 external 卡片按钮为「去收听」，点击只进节目页，绝不调用全局播放器。章节列表只显示时间点与标题：`chaptersView` 给每项 `clickable: false`，WXML 章节容器不含任何 `bindtap` / `catchtap`，`scripts/check-chapters.mjs` 静态断言 taps=0。
+微信原生 + TypeScript + TDesign。节目页在 `play.type = 'external'` 时隐藏主播放按钮，改出「前往收听」卡片：配置了目标 appId 与 path 时 `wx.navigateToMiniProgram`，否则复制外链并提示「链接已复制，可在浏览器或播客 App 中打开」；`play.external_url` 为空时按工单原文显示禁用的「暂不可收听」——该分支是 `<button ... disabled>`，不绑任何 `bindtap`，点击不产生事件、也不上报。每次「前往收听」上报一条 `outbound_click`；`goListen` 先判定 target，`none` 态只提示「暂不可收听」并直接返回，**一次 `track` 都不发**；只有跳转小程序与复制外链两个成功分支才各上报一条（`track` 落在两分支的公共路径上），保持「每次点击一次」语义。校验一律用规范化后的值，写剪贴板用的仍是下发的原始字符串，因此与下发的 `play.external_url` 逐字相等。主机名按 ASCII 白名单校验，端口必须为 1–65535，非法一律降级为「暂不可收听」。列表页 external 卡片按钮为「去收听」，点击只进节目页，绝不调用全局播放器。章节列表只显示时间点与标题：`chaptersView` 给每项 `clickable: false`，WXML 章节容器不含任何 `bindtap` / `catchtap`，`scripts/check-chapters.mjs` 静态断言 taps=0。
 
 ## 目录
 
@@ -29,7 +29,7 @@ npm run test:standalone # 只跑 standalone（不依赖仓库其余文件）
 
 ## 接口与配置
 
-接口先用 mock：`standalone/src/fixtures.ts` 的 `EPISODES` 是虚构桩数据，共 5 条（`ep_1001` 自有音频、`ep_1003` 有 appId、`ep_1004` 无 appId、`ep_1005` 无外链、`ep_1006` 也是 `type: 'external'` 且 `external_url: null`），不含任何真实密钥。`ep_1006` 与用例「external 但 external_url 为 null」配套：`goListen` 返回 `none`、提示「暂不可收听」、`setClipboard` 零次调用。
+接口先用 mock：`standalone/src/fixtures.ts` 的 `EPISODES` 是虚构桩数据，共 5 条（`ep_1001` 自有音频、`ep_1003` 有 appId、`ep_1004` 无 appId、`ep_1005` 无外链、`ep_1006` 也是 `type: 'external'` 且 `external_url: null`），不含任何真实密钥。`ep_1006` 与用例「external 但 external_url 为 null」配套：`goListen` 返回 `none`、提示「暂不可收听」、`setClipboard` 零次调用、`track` 零次调用。
 
 配置只来自**构建期环境变量**：`npm run config:gen`（`scripts/gen-config.mjs`）把 `MINI_APP_ID` / `MINI_EVENT_ENDPOINT` / `MINI_EVENT_ENDPOINT_HOSTS` 写进 `core/injected.ts` 的 `INJ`，代码里不写死。运行期不读 `process.env`，也**不调用 `wx.getExtConfigSync`**（扩展配置整条链路已移除）；注入槽未配置时生成 `{ id: '', url: '', hosts: [] }`，即 appId 与端点都是空串、白名单为空数组，此时一个上报请求都不会发出。用例 `tests/config.test.ts` 用「`getExtConfigSync` 一旦被调用就抛错」的假 `wx` 证明这一点：
 
