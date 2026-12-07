@@ -1,7 +1,0 @@
-[
-  {
-    "kind": "github_repo",
-    "url": "https://github.com/liaoyuqing/clawhunt-2786-external-play",
-    "title": "外部托管节目页：external_url 驱动的收听卡片（appId+path 跳小程序 / 否则复制外链）、章节不可点、迷你播放器不出屏、可点击两态每次点击各上报一次、无外链态 disabled 不上报；运行期 httpsOk+主机白名单 fail-closed（含 userinfo 拒收）；24 个用例（ac.test 15 + config 9）与 4 张 440x951 截图"
-  }
-]

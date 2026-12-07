@@ -1,5 +1,0 @@
-{
-  "pages": ["pages/list/index", "pages/episode/index"],
-  "window": { "navigationBarTitleText": "会员空间" },
-  "usingComponents": { "t-icon": "tdesign-miniprogram/icon/icon", "t-tag": "tdesign-miniprogram/tag/tag" }
-}
