@@ -20,8 +20,8 @@ export function httpsOk(v: string) {
 export const endpointOk = (u: string, hs: string[]) => httpsOk(u) && hs.map((h) => h.toLowerCase()).indexOf(hostOf(u)) >= 0;
 export function resolveTarget(p: Play): Target {
   const raw = p.url ?? '', u = s(raw), a = s(p.app_id), t = s(p.path);
-  if (!isExternal(p) && !raw || !httpsOk(raw)) return { kind: 'none' };
-  // 校验与复制都用原始值：带空白的 URL 会被 httpsOk 拒成 none，复制分支拿到的即 external_url 原值
+  if (!isExternal(p) && !u || !httpsOk(u)) return { kind: 'none' };
+  // 校验用裁剪后的 u，复制用原始值 raw：AC2 要求剪贴板内容与 external_url 逐字符相等
   return ID.test(a) && PATH.test(t) && t.length <= 256 && t.indexOf('..') < 0 ? { kind: 'mini_program', appId: a, path: t } : { kind: 'clipboard', url: raw };
 }
 export function goListen(id: string, p: Play, d: Deps) {
