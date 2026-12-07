@@ -5,11 +5,11 @@ const d = () => ({ setClipboard: vi.fn(), showToast: vi.fn(), navToApp: vi.fn(),
 const A = EPISODES[1], B = EPISODES[2], C = EPISODES[3];
 describe('AC1 三种状态', () => {
   it('有 appId 跳小程序', () => expect(resolveTarget(A.play)).toEqual({ kind: 'mini_program', appId: A.play.app_id, path: '/pages/show/ep' }));
-  it('无 appId 复制外链', () => expect(resolveTarget(B.play)).toEqual({ kind: 'clipboard', url: B.play.url }));
+  it('无 appId 复制外链', () => expect(resolveTarget(B.play)).toEqual({ kind: 'clipboard', url: B.play.external_url }));
   it('无外链不可收听', () => { const x = d(); expect(goListen(C.id, C.play, x)).toBe('none'); expect(x.showToast).toHaveBeenCalledWith('暂不可收听'); });
 });
 describe('AC2 复制内容等于 external_url', () => {
-  it('剪贴板逐字符相等', () => { const x = d(); expect(goListen(B.id, B.play, x)).toBe('clipboard'); expect(x.setClipboard.mock.calls[0][0]).toBe(B.play.url); });
+  it('剪贴板逐字符相等', () => { const x = d(); expect(goListen(B.id, B.play, x)).toBe('clipboard'); expect(x.setClipboard.mock.calls[0][0]).toBe(B.play.external_url); });
 });
 describe('AC3 external 不调全局播放器', () => {
   it('只跳节目页', () => { const play = vi.fn(), nav = vi.fn(); expect(handleCardAction(B.id, B.play, play, nav)).toBe('navigated'); expect(play).not.toHaveBeenCalled(); expect(nav).toHaveBeenCalledWith('/pages/episode/index?id=' + B.id); });
@@ -31,5 +31,5 @@ describe('校验', () => {
   });
   it('appId 为 wx 加 16 位十六进制', () => expect([ID.test('wx0123456789abcdef'), ID.test('wx0123')]).toEqual([true, false]));
   it('上报白名单为空即不发请求', () => { expect(endpointOk('https://ev.example.com/x', [])).toBe(false); expect(endpointOk('https://ev.example.com/x', ['ev.example.com'])).toBe(true); expect(endpointOk('https://other.example.com/x', ['ev.example.com'])).toBe(false); });
-  it('带空白外链仍复制原值', () => { const x = d(); expect(goListen(B.id, { ...B.play, url: ' ' + B.play.url + ' ' }, x)).toBe('clipboard'); expect(x.setClipboard.mock.calls[0][0]).toBe(' ' + B.play.url + ' '); });
+  it('带空白外链仍复制原值', () => { const x = d(); expect(goListen(B.id, { ...B.play, external_url: ' ' + B.play.external_url + ' ' }, x)).toBe('clipboard'); expect(x.setClipboard.mock.calls[0][0]).toBe(' ' + B.play.external_url + ' '); });
 });

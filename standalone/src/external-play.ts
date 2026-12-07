@@ -1,4 +1,4 @@
-export type Play = { type: 'audio' | 'external'; url: string | null; platform: string | null; app_id: string | null; path: string | null };
+export type Play = { type: 'audio' | 'external'; external_url: string | null; platform: string | null; app_id: string | null; path: string | null };
 export type Target = { kind: 'none' | 'clipboard' | 'mini_program'; appId?: string; path?: string; url?: string };
 export type Deps = { setClipboard(u: string): void; showToast(t: string): void; navToApp(a: string, p: string): void; track(e: object): void };
 export const NO_URL_TIP = '暂不可收听', COPIED_TIP = '链接已复制，可在浏览器或播客 App 中打开';
@@ -19,7 +19,7 @@ export function httpsOk(v: string) {
 // 上报端点须落在构建期注入的主机白名单内；白名单为空即不发请求
 export const endpointOk = (u: string, hs: string[]) => httpsOk(u) && hs.map((h) => h.toLowerCase()).indexOf(hostOf(u)) >= 0;
 export function resolveTarget(p: Play): Target {
-  const raw = p.url ?? '', u = s(raw), a = s(p.app_id), t = s(p.path);
+  const raw = p.external_url ?? '', u = s(raw), a = s(p.app_id), t = s(p.path);
   if (!isExternal(p) && !u || !httpsOk(u)) return { kind: 'none' };
   // 校验用裁剪后的 u，复制用原始值 raw：AC2 要求剪贴板内容与 external_url 逐字符相等
   return ID.test(a) && PATH.test(t) && t.length <= 256 && t.indexOf('..') < 0 ? { kind: 'mini_program', appId: a, path: t } : { kind: 'clipboard', url: raw };

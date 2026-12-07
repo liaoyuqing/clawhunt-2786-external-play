@@ -1,6 +1,6 @@
 # 会员空间 · 外部托管节目（小程序演示）
 
-微信原生 + TypeScript + TDesign。节目页在 `play.type = 'external'` 时隐藏主播放按钮，改出「前往收听」卡片：配置了目标 appId 与 path 时 `wx.navigateToMiniProgram`，否则复制外链并提示「链接已复制，可在浏览器或播客 App 中打开」；`external_url` 为空时按钮为禁用的「暂不可收听」。每次点击「前往收听」上报一条 `outbound_click`（无外链时 kind 为 `none` 也上报一次）。校验一律用规范化后的值，写剪贴板用的仍是下发的原始字符串，因此与 `external_url` 逐字相等。主机名按 ASCII 白名单校验，端口必须为 1–65535，非法一律降级为「暂不可收听」。列表页 external 卡片按钮为「去收听」，点击只进节目页，绝不调用全局播放器。章节列表只显示时间点与标题：`chaptersView` 给每项 `clickable: false`，WXML 章节容器不含任何 `bindtap` / `catchtap`，`scripts/check-chapters.mjs` 静态断言 taps=0。
+微信原生 + TypeScript + TDesign。节目页在 `play.type = 'external'` 时隐藏主播放按钮，改出「前往收听」卡片：配置了目标 appId 与 path 时 `wx.navigateToMiniProgram`，否则复制外链并提示「链接已复制，可在浏览器或播客 App 中打开」；`play.external_url` 为空时按钮为禁用的「暂不可收听」。每次点击「前往收听」上报一条 `outbound_click`（无外链时 kind 为 `none` 也上报一次）。校验一律用规范化后的值，写剪贴板用的仍是下发的原始字符串，因此与下发的 `play.external_url` 逐字相等。主机名按 ASCII 白名单校验，端口必须为 1–65535，非法一律降级为「暂不可收听」。列表页 external 卡片按钮为「去收听」，点击只进节目页，绝不调用全局播放器。章节列表只显示时间点与标题：`chaptersView` 给每项 `clickable: false`，WXML 章节容器不含任何 `bindtap` / `catchtap`，`scripts/check-chapters.mjs` 静态断言 taps=0。
 
 ## 目录
 
