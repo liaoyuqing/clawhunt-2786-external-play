@@ -2,14 +2,31 @@ import { describe, expect, it, vi } from 'vitest';
 import { EPISODES } from '../src/fixtures';
 import { cardAction, chaptersView, endpointOk, goListen, handleCardAction, httpsOk, ID, resolveTarget } from '../src/external-play';
 const d = () => ({ setClipboard: vi.fn(), showToast: vi.fn(), navToApp: vi.fn(), track: vi.fn() });
-const A = EPISODES[1], B = EPISODES[2], C = EPISODES[3];
+const A = EPISODES[1], B = EPISODES[2], C = EPISODES[3], N = EPISODES[4], F = EPISODES[5];
 describe('AC1 三种状态', () => {
   it('有 appId 跳小程序', () => expect(resolveTarget(A.play)).toEqual({ kind: 'mini_program', appId: A.play.app_id, path: '/pages/show/ep' }));
   it('无 appId 复制外链', () => expect(resolveTarget(B.play)).toEqual({ kind: 'clipboard', url: B.play.external_url }));
   it('无外链不可收听', () => { const x = d(); expect(goListen(C.id, C.play, x)).toBe('none'); expect(x.showToast).toHaveBeenCalledWith('暂不可收听'); });
+  it('external 但 external_url 为 null：none + 暂不可收听 + 不写剪贴板', () => {
+    const x = d();
+    expect(N.play.type).toBe('external');
+    expect(N.play.external_url).toBeNull();
+    expect(goListen(N.id, N.play, x)).toBe('none');
+    expect(x.showToast).toHaveBeenCalledWith('暂不可收听');
+    expect(x.setClipboard).toHaveBeenCalledTimes(0);
+  });
 });
 describe('AC2 复制内容等于 external_url', () => {
   it('剪贴板逐字符相等', () => { const x = d(); expect(goListen(B.id, B.play, x)).toBe('clipboard'); expect(x.setClipboard.mock.calls[0][0]).toBe(B.play.external_url); });
+  it('外链带空白：校验用裁剪值、剪贴板收到未裁剪原值', () => {
+    const x = d();
+    expect(F.play.type).toBe('external');
+    expect(F.play.external_url).not.toBe(F.play.external_url!.trim());
+    expect(resolveTarget(F.play)).toEqual({ kind: 'clipboard', url: F.play.external_url });
+    expect(goListen(F.id, F.play, x)).toBe('clipboard');
+    expect(x.setClipboard.mock.calls[0][0]).toBe(F.play.external_url);
+    expect(x.setClipboard.mock.calls[0][0]).not.toBe(F.play.external_url!.trim());
+  });
 });
 describe('AC3 external 不调全局播放器', () => {
   it('只跳节目页', () => { const play = vi.fn(), nav = vi.fn(); expect(handleCardAction(B.id, B.play, play, nav)).toBe('navigated'); expect(play).not.toHaveBeenCalled(); expect(nav).toHaveBeenCalledWith('/pages/episode/index?id=' + B.id); });

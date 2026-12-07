@@ -1,5 +1,5 @@
-# 本机仓库根实测（npm ci / npm test -- --reporter=verbose / npm run typecheck / npm run selfcheck）
-# 逐条粘贴真实输出尾部与退出码；用例共 13 条
+# 本机仓库根实测：$ npm ci --no-audit --no-fund / $ npm test -- --reporter=verbose / $ npm run typecheck / $ npm run selfcheck
+# 逐条粘贴真实输出；用例共 15 条（round2：新增 external_url 为 null 与带空白两条 fixture 及对应用例）
 
 $ npm ci --no-audit --no-fund
 EXIT=0
@@ -9,7 +9,9 @@ $ npm test -- --reporter=verbose
  ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId 跳小程序
  ✓ tests/ac.test.ts > AC1 三种状态 > 无 appId 复制外链
  ✓ tests/ac.test.ts > AC1 三种状态 > 无外链不可收听
+ ✓ tests/ac.test.ts > AC1 三种状态 > external 但 external_url 为 null：none + 暂不可收听 + 不写剪贴板
  ✓ tests/ac.test.ts > AC2 复制内容等于 external_url > 剪贴板逐字符相等
+ ✓ tests/ac.test.ts > AC2 复制内容等于 external_url > 外链带空白：校验用裁剪值、剪贴板收到未裁剪原值
  ✓ tests/ac.test.ts > AC3 external 不调全局播放器 > 只跳节目页
  ✓ tests/ac.test.ts > AC3 external 不调全局播放器 > 卡片文案去收听
  ✓ tests/ac.test.ts > AC4 每次点击上报 outbound_click > 三次点击三次上报
@@ -20,11 +22,12 @@ $ npm test -- --reporter=verbose
  ✓ tests/ac.test.ts > 校验 > 上报白名单为空即不发请求
  ✓ tests/ac.test.ts > 校验 > 带空白外链仍复制原值
  Test Files  1 passed (1)
-      Tests  13 passed (13)
+      Tests  15 passed (15)
 
 EXIT=0
 
 $ npm run typecheck
+
 > typecheck
 > tsc --noEmit
 
@@ -33,7 +36,7 @@ EXIT=0
 $ npm run selfcheck
 
 Test Files  1 passed (1)
-Tests  13 passed (13)
+Tests  15 passed (15)
 OK chapters taps=0 clickableAttr=true chars=229
 OK selfcheck vitest=0 chapters=0
 EXIT=0

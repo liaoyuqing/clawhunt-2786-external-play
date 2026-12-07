@@ -6,7 +6,7 @@
 
 | 路径 | 说明 |
 | --- | --- |
-| `standalone/` | **可独立 npm test 的纯逻辑包**：`src/external-play.ts` 判定与动作、`src/fixtures.ts` 桩数据、`tests/ac.test.ts` 12 条用例，零 wx 依赖 |
+| `standalone/` | **可独立 npm test 的纯逻辑包**：`src/external-play.ts` 判定与动作、`src/fixtures.ts` 桩数据、`tests/ac.test.ts` 15 条用例，零 wx 依赖 |
 | `core/index.ts` | 小程序薄适配层：re-export standalone + `loadConfig` / `loadEpisodes` / `loadEpisode` / `playerStore` / `report` |
 | `core/injected.ts` | 构建期注入槽位，由 `npm run config:gen` 从环境变量生成，仓库内恒为空 |
 | `pages/episode/` | 节目页：`index.ts` 接线、`index.wxml` 卡片与章节、`index.wxss` |
@@ -18,17 +18,17 @@
 ## 运行
 
 ```bash
-npm ci && npm test     # vitest：12 passed
+npm ci && npm test     # vitest：15 passed
 npm run typecheck      # tsc --noEmit：无输出
 npm run selfcheck      # vitest + check-chapters，写 docs/checks/selfcheck.log
 npm run test:standalone # 只跑 standalone（不依赖仓库其余文件）
 ```
 
-`standalone/` 可单独拷出：`cd standalone && npm install && npm test` → 12 passed。
+`standalone/` 可单独拷出：`cd standalone && npm install && npm test` → 15 passed。
 
 ## 接口与配置
 
-接口先用 mock：`standalone/src/fixtures.ts` 的 `EPISODES` 是虚构桩数据（`ep_1001` 自有音频、`ep_1003` 有 appId、`ep_1004` 无 appId、`ep_1005` 无外链），不含任何真实密钥。
+接口先用 mock：`standalone/src/fixtures.ts` 的 `EPISODES` 是虚构桩数据，共 6 条（`ep_1001` 自有音频、`ep_1003` 有 appId、`ep_1004` 无 appId、`ep_1005` 无外链、`ep_1006` 也是 `type: 'external'` 且 `external_url: null`、`ep_1007` 外链前后带空白），不含任何真实密钥。`ep_1006` 与用例「external 但 external_url 为 null」配套：`goListen` 返回 `none`、提示「暂不可收听」、`setClipboard` 零次调用；`ep_1007` 与用例「外链带空白」配套：`resolveTarget` 用裁剪后的值校验仍走 clipboard，而写剪贴板的是未裁剪原值，故剪贴板内容逐字节等于 mock 里的 `external_url` 且不等于其 `trim()`。
 
 配置只从宿主 ext config 或构建期注入常量读取，代码里不写死、运行期不读 `process.env`：
 
