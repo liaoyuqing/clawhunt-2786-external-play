@@ -1,19 +1,19 @@
 # 匿名归档复跑（不依赖本机 git 传输）：从 codeload 下载公开仓库 tar.gz 到空目录后原样复跑。
 # 目标：证明交付物本身可复现，而不是只在作者机器上能跑。
-# 归档对象：commit 59d853283ef550d3b2ba300fba02524ac5160819（repo-queue REST 兜底推送的远端 main HEAD；本文件所在提交的父提交，后续提交只改本文件文字，不含代码变更）。
+# 归档对象：commit f1e376d4c95dfbca36fdbe7ee70ca4a8ea1e6a09（repo-queue REST 兜底推送的远端 main HEAD；本文件所在提交的父提交，后续提交只改本文件文字，不含代码变更）。
 # 说明：codeload 的 tar.gz 带提交 sha 目录前缀与文件时间戳，字节数与 sha256 随提交变化；下表是上面这个 commit 的实测值。
 # 说明：REST 兜底按工作区字节推送，归档里部分源文件行尾为 CRLF；用例与类型检查在两种行尾下均通过。
 # 下载与复跑全程不带任何凭据。命令、输出、退出码均原样记录，未做删改。
 
-$ curl -sSL -o a.tar.gz https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/59d853283ef550d3b2ba300fba02524ac5160819
-HTTP 200, 111124 bytes
+$ curl -sSL -o a.tar.gz https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/f1e376d4c95dfbca36fdbe7ee70ca4a8ea1e6a09
+HTTP 200, 111475 bytes
 $ sha256sum a.tar.gz
-ae7eebe25d5356f6587b90af4f73756de48b70b90db0df31ac174b3f72e800d4  a.tar.gz
-$ tar -xzf a.tar.gz && cd clawhunt-2786-external-play-59d853283ef550d3b2ba300fba02524ac5160819
+a2741a246dc52cbf04e599f8ca024516771ef75f853a2a687c79f3d139d04d9a  a.tar.gz
+$ tar -xzf a.tar.gz && cd clawhunt-2786-external-play-f1e376d4c95dfbca36fdbe7ee70ca4a8ea1e6a09
 EXIT=0
 
 $ cd standalone && npm install && npm test -- --reporter=verbose
-added 45 packages in 5s
+added 45 packages in 6s
 
 12 packages are looking for funding
   run `npm fund` for details
@@ -22,7 +22,7 @@ added 45 packages in 5s
 > vitest run --reporter=verbose
 
 
- RUN  v2.1.9 E:/Temp/pub2786-r15/clawhunt-2786-external-play-59d853283ef550d3b2ba300fba02524ac5160819/standalone
+ RUN  v2.1.9 E:/Temp/pub2786-r16/clawhunt-2786-external-play-f1e376d4c95dfbca36fdbe7ee70ca4a8ea1e6a09/standalone
 
  ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId 跳小程序
  ✓ tests/ac.test.ts > AC1 三种状态 > 无 appId 复制外链
@@ -41,8 +41,8 @@ added 45 packages in 5s
 
  Test Files  1 passed (1)
       Tests  14 passed (14)
-   Start at  04:01:42
-   Duration  4.90s (transform 70ms, setup 0ms, collect 75ms, tests 13ms, environment 0ms, prepare 149ms)
+   Start at  04:36:03
+   Duration  6.47s (transform 96ms, setup 0ms, collect 104ms, tests 18ms, environment 0ms, prepare 210ms)
 
 EXIT=0
 
@@ -56,7 +56,7 @@ $ npm test -- --reporter=verbose
 > vitest run --reporter=verbose
 
 
- RUN  v2.1.9 E:/Temp/pub2786-r15/clawhunt-2786-external-play-59d853283ef550d3b2ba300fba02524ac5160819
+ RUN  v2.1.9 E:/Temp/pub2786-r16/clawhunt-2786-external-play-f1e376d4c95dfbca36fdbe7ee70ca4a8ea1e6a09
 
  ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId 跳小程序
  ✓ tests/ac.test.ts > AC1 三种状态 > 无 appId 复制外链
@@ -84,8 +84,8 @@ $ npm test -- --reporter=verbose
 
  Test Files  2 passed (2)
       Tests  23 passed (23)
-   Start at  04:01:17
-   Duration  5.18s (transform 225ms, setup 0ms, collect 295ms, tests 45ms, environment 1ms, prepare 460ms)
+   Start at  04:35:34
+   Duration  6.67s (transform 284ms, setup 0ms, collect 360ms, tests 68ms, environment 1ms, prepare 551ms)
 
 EXIT=0
 
