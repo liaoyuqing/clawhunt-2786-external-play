@@ -19,9 +19,9 @@ export function httpsOk(v: string) {
 // 上报端点须落在构建期注入的主机白名单内；白名单为空即不发请求
 export const endpointOk = (u: string, hs: string[]) => httpsOk(u) && hs.map((h) => h.toLowerCase()).indexOf(hostOf(u)) >= 0;
 export function resolveTarget(p: Play): Target {
-  const u = s(p.url), a = s(p.app_id), t = s(p.path);
+  const raw = p.url ?? '', u = s(raw), a = s(p.app_id), t = s(p.path);
   if (!isExternal(p) && !u || !httpsOk(u)) return { kind: 'none' };
-  return ID.test(a) && PATH.test(t) && t.length <= 256 && t.indexOf('..') < 0 ? { kind: 'mini_program', appId: a, path: t } : { kind: 'clipboard', url: p.url ?? '' };
+  return ID.test(a) && PATH.test(t) && t.length <= 256 && t.indexOf('..') < 0 ? { kind: 'mini_program', appId: a, path: t } : { kind: 'clipboard', url: raw };
 }
 export function goListen(id: string, p: Play, d: Deps) {
   const t = resolveTarget(p);
