@@ -17,7 +17,7 @@ $ npm test -- --reporter=verbose
  ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId 跳小程序
  ✓ tests/ac.test.ts > AC1 三种状态 > 无 appId 复制外链
  ✓ tests/ac.test.ts > AC1 三种状态 > 无外链且无可跳转 appId：none + 暂不可收听，但仍上报一次
- ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId+path 时跳小程序不依赖 external_url
+ ✓ tests/ac.test.ts > AC1 三种状态 > external_url 为空即使有 appId 也不跳转：一律暂不可收听
  ✓ tests/ac.test.ts > AC1 三种状态 > external 但 external_url 为 null：none + 暂不可收听 + 不写剪贴板
  ✓ tests/ac.test.ts > AC2 复制内容等于 external_url > 剪贴板逐字符相等
  ✓ tests/ac.test.ts > AC3 external 不调全局播放器 > 只跳节目页
@@ -43,8 +43,8 @@ $ npm test -- --reporter=verbose
 
  Test Files  2 passed (2)
       Tests  26 passed (26)
-   Start at  06:26:49
-   Duration  3.98s (transform 143ms, setup 0ms, collect 192ms, tests 40ms, environment 0ms, prepare 278ms)
+   Start at  06:55:56
+   Duration  4.26s (transform 172ms, setup 0ms, collect 232ms, tests 42ms, environment 1ms, prepare 327ms)
 
 EXIT=0
 
@@ -60,7 +60,7 @@ $ npm --prefix standalone test -- --reporter=verbose
  ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId 跳小程序
  ✓ tests/ac.test.ts > AC1 三种状态 > 无 appId 复制外链
  ✓ tests/ac.test.ts > AC1 三种状态 > 无外链且无可跳转 appId：none + 暂不可收听，但仍上报一次
- ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId+path 时跳小程序不依赖 external_url
+ ✓ tests/ac.test.ts > AC1 三种状态 > external_url 为空即使有 appId 也不跳转：一律暂不可收听
  ✓ tests/ac.test.ts > AC1 三种状态 > external 但 external_url 为 null：none + 暂不可收听 + 不写剪贴板
  ✓ tests/ac.test.ts > AC2 复制内容等于 external_url > 剪贴板逐字符相等
  ✓ tests/ac.test.ts > AC3 external 不调全局播放器 > 只跳节目页
@@ -77,8 +77,8 @@ $ npm --prefix standalone test -- --reporter=verbose
 
  Test Files  1 passed (1)
       Tests  17 passed (17)
-   Start at  06:26:56
-   Duration  3.74s (transform 75ms, setup 0ms, collect 86ms, tests 15ms, environment 0ms, prepare 153ms)
+   Start at  06:56:03
+   Duration  4.53s (transform 76ms, setup 0ms, collect 83ms, tests 19ms, environment 0ms, prepare 168ms)
 
 EXIT=0
 

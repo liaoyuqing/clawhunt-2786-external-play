@@ -4,7 +4,7 @@
  ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId 跳小程序
  ✓ tests/ac.test.ts > AC1 三种状态 > 无 appId 复制外链
  ✓ tests/ac.test.ts > AC1 三种状态 > 无外链且无可跳转 appId：none + 暂不可收听，但仍上报一次
- ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId+path 时跳小程序不依赖 external_url
+ ✓ tests/ac.test.ts > AC1 三种状态 > external_url 为空即使有 appId 也不跳转：一律暂不可收听
  ✓ tests/ac.test.ts > AC1 三种状态 > external 但 external_url 为 null：none + 暂不可收听 + 不写剪贴板
  ✓ tests/ac.test.ts > AC2 复制内容等于 external_url > 剪贴板逐字符相等
  ✓ tests/ac.test.ts > AC3 external 不调全局播放器 > 只跳节目页
@@ -30,8 +30,8 @@
 
  Test Files  2 passed (2)
       Tests  26 passed (26)
-   Start at  06:27:02
-   Duration  4.00s (transform 151ms, setup 0ms, collect 215ms, tests 37ms, environment 0ms, prepare 314ms)
+   Start at  06:56:10
+   Duration  4.47s (transform 179ms, setup 0ms, collect 246ms, tests 45ms, environment 1ms, prepare 346ms)
 
 The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
 

@@ -23,11 +23,11 @@ export const endpointOk = (u: string, hs: string[]) => httpsOk(u) && hs.map((h) 
 export function resolveTarget(p: Play): Target {
   const raw = p.external_url ?? '', u = s(raw), a = s(p.app_id), t = s(p.path);
   const usable = isExternal(p) || !!u;
-  // 跳小程序只看 appId 与 path，不需要 external_url；两者都合法就先走跳转。
-  if (usable && ID.test(a) && PATH.test(t) && t.length <= 256 && t.indexOf('..') < 0) return { kind: 'mini_program', appId: a, path: t };
-  // 只有「有 external 语义但链接为空」才是暂不可收听；任何非空链接都按复制处理，
-  // 缺 TLD、带 userinfo、大写协议头这类非规范写法也不判成不可收听，原样交给剪贴板。
+  // 先看链接是否为空：没有 external_url 就既不跳转也不复制，一律「暂不可收听」。
   if (!usable || !u) return { kind: 'none' };
+  // 链接非空才看 appId 与 path：两者都合法就跳小程序（不需要 external_url 参与校验）。
+  if (ID.test(a) && PATH.test(t) && t.length <= 256 && t.indexOf('..') < 0) return { kind: 'mini_program', appId: a, path: t };
+  // 其余非空链接一律按复制处理：缺 TLD、带 userinfo、大写协议头这类非规范写法也不判成不可收听，原样交给剪贴板。
   // 校验用裁剪后的 u，复制用原始值 raw：AC2 要求剪贴板内容与 external_url 逐字符相等
   return { kind: 'clipboard', url: raw };
 }

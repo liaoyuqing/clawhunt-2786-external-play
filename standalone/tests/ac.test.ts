@@ -7,7 +7,7 @@ describe('AC1 三种状态', () => {
   it('有 appId 跳小程序', () => expect(resolveTarget(A.play)).toEqual({ kind: 'mini_program', appId: A.play.app_id, path: '/pages/show/ep' }));
   it('无 appId 复制外链', () => expect(resolveTarget(B.play)).toEqual({ kind: 'clipboard', url: B.play.external_url }));
   it('无外链且无可跳转 appId：none + 暂不可收听，但仍上报一次', () => { const x = d(); expect(C.play.external_url).toBeNull(); expect(C.play.app_id).toBeNull(); expect(goListen(C.id, C.play, x)).toBe('none'); expect(x.showToast).toHaveBeenCalledWith('暂不可收听'); expect(x.setClipboard).toHaveBeenCalledTimes(0); expect(x.track).toHaveBeenCalledTimes(1); expect(x.track.mock.calls[0][0].kind).toBe('none'); });
-  it('有 appId+path 时跳小程序不依赖 external_url', () => { const x = d(), p = { type: 'external' as const, external_url: null, platform: '声浪播客', app_id: 'wx0123456789abcdef', path: '/pages/show/ep' }; expect(goListen('ep_y', p, x)).toBe('mini_program'); expect(x.navToApp).toHaveBeenCalledWith('wx0123456789abcdef', '/pages/show/ep'); expect(x.track.mock.calls[0][0].kind).toBe('mini_program'); });
+  it('external_url 为空即使有 appId 也不跳转：一律暂不可收听', () => { const x = d(), p = { type: 'external' as const, external_url: null, platform: '声浪播客', app_id: 'wx0123456789abcdef', path: '/pages/show/ep' }; expect(goListen('ep_y', p, x)).toBe('none'); expect(x.navToApp).toHaveBeenCalledTimes(0); expect(x.setClipboard).toHaveBeenCalledTimes(0); expect(x.showToast).toHaveBeenCalledWith('暂不可收听'); expect(x.track.mock.calls[0][0].kind).toBe('none'); });
   it('external 但 external_url 为 null：none + 暂不可收听 + 不写剪贴板', () => {
     const x = d();
     expect(N.play.type).toBe('external');
