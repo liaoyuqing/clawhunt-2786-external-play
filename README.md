@@ -24,7 +24,7 @@ npm run selfcheck      # vitest + check-chapters，写 docs/checks/selfcheck.log
 npm run test:standalone # 只跑 standalone（不依赖仓库其余文件）
 ```
 
-`standalone/` 可单独拷出：`cd standalone && npm install && npm test` → 15 passed。
+`standalone/` 可单独拷出：`cd standalone && npm install && npm test` → 15 passed。注意 standalone 未提交 lock 文件，请用 `npm install`（不要用 `npm ci`，缺 lock 会直接报错）；仓库根的 `npm ci` 有根 `package-lock.json`，可正常使用。
 
 ## 接口与配置
 
