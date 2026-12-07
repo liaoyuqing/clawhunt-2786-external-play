@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../core/injected', () => ({ INJ: { id: '', url: '', hosts: [] as string[] } }));
 
 import { INJ } from '../core/injected';
-import { loadConfig, report } from '../core/index';
+import { loadConfig, MAX_PLATFORM, report } from '../core/index';
 
 const ENDPOINT = 'https://ev.example.com/collect', HOST = 'ev.example.com';
 
@@ -76,5 +76,38 @@ describe('配置只来自构建期环境变量', () => {
   it('仓库内提交的注入槽保持全空（未提交真实配置）', async () => {
     const real = await vi.importActual<{ INJ: { id: string; url: string; hosts: string[] } }>('../core/injected');
     expect(real.INJ).toEqual({ id: '', url: '', hosts: [] });
+  });
+});
+
+describe('本地队列只存白名单字段且有体积上限', () => {
+  it('未知字段被丢弃、platform 截到 64 字符，队列里只剩四个白名单字段', () => {
+    const { store } = stubWx();
+    report({ event: 'outbound_click', episode_id: 'ep_1003', platform: 'p'.repeat(100), kind: 'clipboard', secret: 'x'.repeat(50), token: 'abc', nested: { a: 1 } });
+    const q = (store.get('outbound_click_queue') as Record<string, string>[]) || [];
+    expect(q).toHaveLength(1);
+    expect(Object.keys(q[0]).sort()).toEqual(['episode_id', 'event', 'kind', 'platform']);
+    expect(q[0].platform).toHaveLength(MAX_PLATFORM);
+    expect(q[0].episode_id).toBe('ep_1003');
+    expect(JSON.stringify(q[0])).not.toContain('secret');
+    expect(JSON.stringify(q[0])).not.toContain('token');
+  });
+
+  it('非字符串值置空、序列化后超过 2000 字符的事件整条丢弃（不落队列也不上报）', () => {
+    INJ.url = ENDPOINT; INJ.hosts = [HOST];
+    const { request, store } = stubWx();
+    report({ event: 'outbound_click', episode_id: 42, kind: ['clipboard'] });
+    expect((store.get('outbound_click_queue') as unknown[])[0]).toEqual({ event: 'outbound_click', episode_id: '', platform: '', kind: '' });
+    report({ event: 'outbound_click', episode_id: 'e'.repeat(5000), platform: 'x', kind: 'clipboard' });
+    expect((store.get('outbound_click_queue') as unknown[]).length).toBe(1);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it('队列最多保留 100 条', () => {
+    const { store } = stubWx();
+    for (let i = 0; i < 105; i += 1) report({ event: 'outbound_click', episode_id: 'ep_' + i, platform: '声浪播客', kind: 'clipboard' });
+    const q = (store.get('outbound_click_queue') as Record<string, string>[]) || [];
+    expect(q).toHaveLength(100);
+    expect(q[q.length - 1].episode_id).toBe('ep_104');
+    expect(q[0].episode_id).toBe('ep_5');
   });
 });

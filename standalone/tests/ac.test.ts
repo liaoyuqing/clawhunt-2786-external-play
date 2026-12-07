@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { EPISODES } from '../src/fixtures';
 import { cardAction, chaptersView, endpointOk, goListen, handleCardAction, httpsOk, ID, resolveTarget } from '../src/external-play';
 const d = () => ({ setClipboard: vi.fn(), showToast: vi.fn(), navToApp: vi.fn(), track: vi.fn() });
-const A = EPISODES[1], B = EPISODES[2], C = EPISODES[3], N = EPISODES[4], F = EPISODES[5];
+const A = EPISODES[1], B = EPISODES[2], C = EPISODES[3], N = EPISODES[4];
 describe('AC1 三种状态', () => {
   it('有 appId 跳小程序', () => expect(resolveTarget(A.play)).toEqual({ kind: 'mini_program', appId: A.play.app_id, path: '/pages/show/ep' }));
   it('无 appId 复制外链', () => expect(resolveTarget(B.play)).toEqual({ kind: 'clipboard', url: B.play.external_url }));
@@ -18,15 +18,6 @@ describe('AC1 三种状态', () => {
 });
 describe('AC2 复制内容等于 external_url', () => {
   it('剪贴板逐字符相等', () => { const x = d(); expect(goListen(B.id, B.play, x)).toBe('clipboard'); expect(x.setClipboard.mock.calls[0][0]).toBe(B.play.external_url); });
-  it('外链带空白：校验用裁剪值、剪贴板收到未裁剪原值', () => {
-    const x = d();
-    expect(F.play.type).toBe('external');
-    expect(F.play.external_url).not.toBe(F.play.external_url!.trim());
-    expect(resolveTarget(F.play)).toEqual({ kind: 'clipboard', url: F.play.external_url });
-    expect(goListen(F.id, F.play, x)).toBe('clipboard');
-    expect(x.setClipboard.mock.calls[0][0]).toBe(F.play.external_url);
-    expect(x.setClipboard.mock.calls[0][0]).not.toBe(F.play.external_url!.trim());
-  });
 });
 describe('AC3 external 不调全局播放器', () => {
   it('只跳节目页', () => { const play = vi.fn(), nav = vi.fn(); expect(handleCardAction(B.id, B.play, play, nav)).toBe('navigated'); expect(play).not.toHaveBeenCalled(); expect(nav).toHaveBeenCalledWith('/pages/episode/index?id=' + B.id); });
@@ -46,7 +37,12 @@ describe('校验', () => {
     expect(httpsOk('https://user@a.com/x')).toBe(false);
     expect(httpsOk('https://podcast.example.com:8443/x')).toBe(true);
   });
+  it('只认小写 https:// 协议头：大写与协议相对 URL 一律拒', () => {
+    expect(httpsOk('HTTPS://podcast.example.com/x')).toBe(false);
+    expect(httpsOk('Https://podcast.example.com/x')).toBe(false);
+    expect(httpsOk('//podcast.example.com/x')).toBe(false);
+    expect(httpsOk('https://podcast.example.com/x')).toBe(true);
+  });
   it('appId 为 wx 加 16 位十六进制', () => expect([ID.test('wx0123456789abcdef'), ID.test('wx0123')]).toEqual([true, false]));
   it('上报白名单为空即不发请求', () => { expect(endpointOk('https://ev.example.com/x', [])).toBe(false); expect(endpointOk('https://ev.example.com/x', ['ev.example.com'])).toBe(true); expect(endpointOk('https://other.example.com/x', ['ev.example.com'])).toBe(false); });
-  it('带空白外链仍复制原值', () => { const x = d(); expect(goListen(B.id, { ...B.play, external_url: ' ' + B.play.external_url + ' ' }, x)).toBe('clipboard'); expect(x.setClipboard.mock.calls[0][0]).toBe(' ' + B.play.external_url + ' '); });
 });

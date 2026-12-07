@@ -9,8 +9,10 @@ export const platformName = (p: Play) => s(p.platform) || '合作平台';
 // 章节只展示时间点与标题：clickable 恒为 false，页面不绑定任何 tap
 export const chaptersView = (e: { chapters: string[][] }) => e.chapters.map((c) => ({ time: c[0], title: c[1], clickable: false as const }));
 const hostOf = (u: string) => u.slice(8).split(/[/?#:]/)[0].toLowerCase();
+// 只接受小写 https:// 协议头：HTTPS:// 这类大写写法与 //host/x 这类协议相对 URL 一律 false，不做任何大小写纠正
+const SCHEME = 'https://';
 export function httpsOk(v: string) {
-  if (v.length > 512 || v.slice(0, 8) !== 'https://' || BAD.test(v)) return false;
+  if (v.length > 512 || v.slice(0, SCHEME.length) !== SCHEME || BAD.test(v)) return false;
   const a = v.slice(8).split(/[/?#]/)[0], i = a.lastIndexOf(':');
   if (a.indexOf('@') >= 0) return false;
   if (i >= 0 && (!/^[1-9]\d{0,4}$/.test(a.slice(i + 1)) || +a.slice(i + 1) > 65535)) return false;
@@ -26,6 +28,8 @@ export function resolveTarget(p: Play): Target {
 }
 export function goListen(id: string, p: Play, d: Deps) {
   const t = resolveTarget(p);
+  // 先上报再分支：none 也记一次 outbound_click，防止被程序化调用时漏报。
+  // 页面上 external_url 为空是 disabled 的「暂不可收听」按钮（不绑 tap），正常交互不会走到这里。
   d.track({ event: 'outbound_click', episode_id: id, platform: platformName(p), kind: t.kind });
   if (t.kind === 'none') d.showToast(NO_URL_TIP);
   else if (t.kind === 'mini_program') d.navToApp(t.appId!, t.path!);
