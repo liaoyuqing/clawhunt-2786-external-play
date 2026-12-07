@@ -1,12 +1,12 @@
 # 匿名归档复跑（不依赖本机 git 传输）：从 codeload 下载公开仓库 tar.gz 到空目录后执行
 # 目标：证明交付物本身可复现，而不是只在作者机器上能跑
-# 记录对象：commit d6f8526657763709d24307df2bb71b4ee06b430b / tree b0d1b24dcb560744cdcc1943e6d59ecde5d6fc4e（即本文件所在提交的父提交；后续提交只改本文件文字，不含代码变更）
+# 记录对象：commit ce07ecbaf33b2aa26eb13e46357a3f3777a019fa / tree 9e168fa832ff195858778fcdc570a9c94b3ae15c（即本文件所在提交的父提交；后续提交只改本文件文字，不含代码变更）
 # 说明：codeload 的 tar.gz 会带上以提交 sha 命名的目录前缀与文件时间戳，因此字节数与 sha256 随提交变化；下表是上面这个 commit 的实测值，复算按同样命令即可。
 
 $ curl -sL https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/refs/heads/main -o anon.tar.gz
-HTTP 200, 106564 bytes
+HTTP 200, 109114 bytes
 $ sha256sum anon.tar.gz
-a7bb3273c62d6f2a364c036af9fc561a209f2c901c73f6912bc05458bc7bbe04  anon.tar.gz
+da8ee7506be474df54ed44ef35f7ac483a3973eb550a1c7e3aea46511212bcba  anon.tar.gz
 $ tar -xzf anon.tar.gz && cd clawhunt-2786-external-play-main
 
 $ cd standalone && npm install && npm test
@@ -17,8 +17,8 @@ EXIT=0
 $ cd .. && npm ci --no-audit --no-fund
 EXIT=0
 $ npm test
-Test Files  1 passed (1)
-     Tests  15 passed (15)
+Test Files  2 passed (2)
+     Tests  21 passed (21)
 EXIT=0
 $ npm run typecheck
 > typecheck
@@ -26,10 +26,21 @@ $ npm run typecheck
 （除 npm 自身两行 banner 外无输出）
 EXIT=0
 $ npm run selfcheck
-Test Files  1 passed (1)
-Tests  15 passed (15)
+Test Files  2 passed (2)
+Tests  21 passed (21)
 OK chapters taps=0 clickableAttr=true chars=229
 OK selfcheck vitest=0 chapters=0
+EXIT=0
+
+# 注入槽校验：仓库里提交的就是「未配置」形态，重新生成字节不变（构建期才可能写入真实值）
+$ sha256sum core/injected.ts   # 生成前
+cdaa51532bc37be76d568e20431097e6fd38c84ce7e7a1699b50c8d98b36e5fe  core/injected.ts
+$ npm run config:gen
+[config:gen] MINI_APP_ID=empty, MINI_EVENT_ENDPOINT=empty, MINI_EVENT_ENDPOINT_HOSTS=0
+$ sha256sum core/injected.ts   # 生成后，与生成前一致
+cdaa51532bc37be76d568e20431097e6fd38c84ce7e7a1699b50c8d98b36e5fe  core/injected.ts
+$ grep -n 'INJ' core/injected.ts
+3:export const INJ = { id: "", url: "", hosts: [] as string[] };
 EXIT=0
 
 # 注：standalone/ 未提交 lock 文件，故 standalone 用 npm install；仓库根有 package-lock.json，npm ci 可正常使用。
