@@ -1,27 +1,35 @@
 # 匿名归档复跑（不依赖本机 git 传输）：从 codeload 下载公开仓库 tar.gz 到空目录后执行
 # 目标：证明交付物本身可复现，而不是只在作者机器上能跑
+# 记录对象：commit d6f8526657763709d24307df2bb71b4ee06b430b / tree b0d1b24dcb560744cdcc1943e6d59ecde5d6fc4e（即本文件所在提交的父提交；后续提交只改本文件文字，不含代码变更）
+# 说明：codeload 的 tar.gz 会带上以提交 sha 命名的目录前缀与文件时间戳，因此字节数与 sha256 随提交变化；下表是上面这个 commit 的实测值，复算按同样命令即可。
 
 $ curl -sL https://codeload.github.com/liaoyuqing/clawhunt-2786-external-play/tar.gz/refs/heads/main -o anon.tar.gz
-HTTP 200, 104202 bytes
+HTTP 200, 106564 bytes
+$ sha256sum anon.tar.gz
+a7bb3273c62d6f2a364c036af9fc561a209f2c901c73f6912bc05458bc7bbe04  anon.tar.gz
 $ tar -xzf anon.tar.gz && cd clawhunt-2786-external-play-main
 
 $ cd standalone && npm install && npm test
 Test Files  1 passed (1)
-     Tests  12 passed (12)
+     Tests  15 passed (15)
 EXIT=0
 
 $ cd .. && npm ci --no-audit --no-fund
 EXIT=0
 $ npm test
 Test Files  1 passed (1)
-     Tests  12 passed (12)
+     Tests  15 passed (15)
 EXIT=0
-$ npx tsc --noEmit
-(无输出)
+$ npm run typecheck
+> typecheck
+> tsc --noEmit
+（除 npm 自身两行 banner 外无输出）
 EXIT=0
-$ node scripts/selfcheck.mjs
+$ npm run selfcheck
 Test Files  1 passed (1)
-Tests  12 passed (12)
+Tests  15 passed (15)
 OK chapters taps=0 clickableAttr=true chars=229
 OK selfcheck vitest=0 chapters=0
 EXIT=0
+
+# 注：standalone/ 未提交 lock 文件，故 standalone 用 npm install；仓库根有 package-lock.json，npm ci 可正常使用。
