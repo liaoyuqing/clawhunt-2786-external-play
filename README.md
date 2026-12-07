@@ -12,13 +12,14 @@
 | `pages/episode/` | 节目页：`index.ts` 接线、`index.wxml` 卡片与章节、`index.wxss` |
 | `pages/list/` | 列表页：按钮文案与图标来自 `cardAction` |
 | `tests/ac.test.ts` | 只做 `import '../standalone/tests/ac.test'`，让根目录 `npm test` 复用同一份用例 |
+| `tests/config.test.ts` | 配置来源与上报 fail-closed 的用例：只 stub `wx`，断言不读扩展配置、白名单不满足时零请求 |
 | `docs/screenshots/` | 微信开发者工具真实渲染截图 4 张：01 有 appId、02 无 appId、03 无外链、04 列表页 |
 | `docs/checks/` | 实测日志：test / selfcheck / ac-states / published-artifact（匿名下载归档后复跑） |
 
 ## 运行
 
 ```bash
-npm ci && npm test     # vitest：15 passed
+npm ci && npm test     # vitest：21 passed（ac 15 + config 6）
 npm run typecheck      # tsc --noEmit：无输出
 npm run selfcheck      # vitest + check-chapters，写 docs/checks/selfcheck.log
 npm run test:standalone # 只跑 standalone（不依赖仓库其余文件）
@@ -30,7 +31,7 @@ npm run test:standalone # 只跑 standalone（不依赖仓库其余文件）
 
 接口先用 mock：`standalone/src/fixtures.ts` 的 `EPISODES` 是虚构桩数据，共 6 条（`ep_1001` 自有音频、`ep_1003` 有 appId、`ep_1004` 无 appId、`ep_1005` 无外链、`ep_1006` 也是 `type: 'external'` 且 `external_url: null`、`ep_1007` 外链前后带空白），不含任何真实密钥。`ep_1006` 与用例「external 但 external_url 为 null」配套：`goListen` 返回 `none`、提示「暂不可收听」、`setClipboard` 零次调用；`ep_1007` 与用例「外链带空白」配套：`resolveTarget` 用裁剪后的值校验仍走 clipboard，而写剪贴板的是未裁剪原值，故剪贴板内容逐字节等于 mock 里的 `external_url` 且不等于其 `trim()`。
 
-配置只从宿主 ext config 或构建期注入常量读取，代码里不写死、运行期不读 `process.env`：
+配置只来自**构建期环境变量**：`npm run config:gen`（`scripts/gen-config.mjs`）把 `MINI_APP_ID` / `MINI_EVENT_ENDPOINT` / `MINI_EVENT_ENDPOINT_HOSTS` 写进 `core/injected.ts` 的 `INJ`，代码里不写死。运行期不读 `process.env`，也**不调用 `wx.getExtConfigSync`**（扩展配置整条链路已移除）；注入槽未配置时生成 `{ id: '', url: '', hosts: [] }`，即 appId 与端点都是空串、白名单为空数组，此时一个上报请求都不会发出。用例 `tests/config.test.ts` 用「`getExtConfigSync` 一旦被调用就抛错」的假 `wx` 证明这一点：
 
 | 变量 | 用途 | 缺省行为 |
 | --- | --- | --- |
@@ -38,7 +39,7 @@ npm run test:standalone # 只跑 standalone（不依赖仓库其余文件）
 | `MINI_EVENT_ENDPOINT` | `outbound_click` 上报地址（须 https、≤512 字节） | 只落本地队列，不发请求 |
 | `MINI_EVENT_ENDPOINT_HOSTS` | 上报端点主机白名单（逗号分隔） | 空即不上报任何请求 |
 
-注入链路：宿主 ext config（`mini_app_id` / `event_endpoint` / `event_endpoint_hosts`）→ 构建期注入常量（`core/injected.ts`）→ 空配置。端点除 https 合法外还须落在主机白名单内，白名单为空时一个请求都不发。
+注入链路：环境变量 → `npm run config:gen` → `core/injected.ts` 的 `INJ`（仓库内提交的那份恒为空）。上报是 fail-closed 的：`report()` 先写本地环形队列 `outbound_click_queue`（最多 100 条），随后 `const { url } = loadConfig(); if (!url) return;` —— 端点不是 https 合法 URL、或主机不在白名单内，`loadConfig().url` 就是空串，直接返回、不调 `wx.request`；白名单为空同样一个请求都不发。
 
 ## 说明
 

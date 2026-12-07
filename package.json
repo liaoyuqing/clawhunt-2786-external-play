@@ -4,6 +4,7 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "config:gen": "node scripts/gen-config.mjs",
     "selfcheck": "node scripts/selfcheck.mjs",
     "test:standalone": "npm --prefix standalone test"
   },

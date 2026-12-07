@@ -16,11 +16,17 @@
  ✓ tests/ac.test.ts > 校验 > appId 为 wx 加 16 位十六进制
  ✓ tests/ac.test.ts > 校验 > 上报白名单为空即不发请求
  ✓ tests/ac.test.ts > 校验 > 带空白外链仍复制原值
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 环境变量全缺：注入槽为空、loadConfig 全空、report 0 次请求且仍落 1 条本地队列
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 配了端点但白名单不含该主机：url 为空串、report 0 次请求
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 配了端点但白名单为空：url 为空串、report 0 次请求（白名单不会兜底成非空）
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 端点与白名单都合法：report 发 1 次 POST 且 URL 正确
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 运行期从不读 wx.getExtConfigSync：读取即抛错也不影响 loadConfig / report
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 仓库内提交的注入槽保持全空（未提交真实配置）
 
- Test Files  1 passed (1)
-      Tests  15 passed (15)
-   Start at  02:26:18
-   Duration  4.91s (transform 87ms, setup 0ms, collect 110ms, tests 16ms, environment 0ms, prepare 169ms)
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+   Start at  02:39:00
+   Duration  4.66s (transform 152ms, setup 0ms, collect 225ms, tests 33ms, environment 0ms, prepare 296ms)
 
 The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
 
