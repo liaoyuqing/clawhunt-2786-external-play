@@ -1,11 +1,6 @@
 
  RUN  v2.1.9 E:/AI接单/Clawhunt-4/delivery/work/2786/repo
 
- ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 环境变量全缺：注入槽为空、loadConfig 全空、report 0 次请求且仍落 1 条本地队列
- ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 配了端点但白名单不含该主机：url 为空串、report 0 次请求
- ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 配了端点但白名单为空：url 为空串、report 0 次请求（白名单不会兜底成非空）
- ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 端点与白名单都合法：report 发 1 次 POST 且 URL 正确
- ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 运行期从不读 wx.getExtConfigSync：读取即抛错也不影响 loadConfig / report
  ✓ tests/ac.test.ts > AC1 三种状态 > 有 appId 跳小程序
  ✓ tests/ac.test.ts > AC1 三种状态 > 无 appId 复制外链
  ✓ tests/ac.test.ts > AC1 三种状态 > 无外链不可收听
@@ -20,6 +15,11 @@
  ✓ tests/ac.test.ts > 校验 > 只认小写 https:// 协议头：大写与协议相对 URL 一律拒
  ✓ tests/ac.test.ts > 校验 > appId 为 wx 加 16 位十六进制
  ✓ tests/ac.test.ts > 校验 > 上报白名单为空即不发请求
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 环境变量全缺：注入槽为空、loadConfig 全空、report 0 次请求且仍落 1 条本地队列
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 配了端点但白名单不含该主机：url 为空串、report 0 次请求
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 配了端点但白名单为空：url 为空串、report 0 次请求（白名单不会兜底成非空）
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 端点与白名单都合法：report 发 1 次 POST 且 URL 正确
+ ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 运行期从不读 wx.getExtConfigSync：读取即抛错也不影响 loadConfig / report
  ✓ tests/config.test.ts > 配置只来自构建期环境变量 > 仓库内提交的注入槽保持全空（未提交真实配置）
  ✓ tests/config.test.ts > 本地队列只存白名单字段且有体积上限 > 未知字段被丢弃、platform 截到 64 字符，队列里只剩四个白名单字段
  ✓ tests/config.test.ts > 本地队列只存白名单字段且有体积上限 > 非字符串值置空、序列化后超过 2000 字符的事件整条丢弃（不落队列也不上报）
@@ -27,8 +27,8 @@
 
  Test Files  2 passed (2)
       Tests  23 passed (23)
-   Start at  03:51:30
-   Duration  4.92s (transform 198ms, setup 0ms, collect 270ms, tests 51ms, environment 1ms, prepare 380ms)
+   Start at  04:31:07
+   Duration  4.47s (transform 155ms, setup 0ms, collect 201ms, tests 35ms, environment 1ms, prepare 282ms)
 
 The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
 

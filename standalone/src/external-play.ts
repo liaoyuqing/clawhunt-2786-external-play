@@ -29,10 +29,11 @@ export function resolveTarget(p: Play): Target {
 }
 export function goListen(id: string, p: Play, d: Deps) {
   const t = resolveTarget(p);
-  // none 态（external_url 为空）按钮 disabled，正常交互不到达；即使被程序化调用也不上报。
-  if (t.kind === 'none') { d.showToast(NO_URL_TIP); return 'none'; }
-  // 只有跳转小程序 / 复制外链两个成功分支才各上报一次，track 落在两分支的公共路径上。
+  // track 是「每次点击（每次进入上报入口）」的唯一落点，位于所有分支之前：
+  // 每次调用即每次真实点击，都恰好上报一次，none 态同样记一条 kind:'none'。
+  // none 态页面是 disabled 按钮、不绑 bindtap，正常用户点不到，程序化调用同样计入。
   d.track({ event: 'outbound_click', episode_id: id, platform: platformName(p), kind: t.kind });
+  if (t.kind === 'none') { d.showToast(NO_URL_TIP); return 'none'; }
   if (t.kind === 'mini_program') d.navToApp(t.appId!, t.path!);
   else { d.setClipboard(t.url!); d.showToast(COPIED_TIP); }
   return t.kind;
