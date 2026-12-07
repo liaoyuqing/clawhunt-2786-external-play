@@ -21,7 +21,9 @@ describe('AC2 复制内容等于 external_url', () => {
   it('剪贴板逐字符相等', () => { const x = d(); expect(goListen(B.id, B.play, x)).toBe('clipboard'); expect(x.setClipboard.mock.calls[0][0]).toBe(B.play.external_url); });
 });
 describe('AC3 external 不调全局播放器', () => {
+  // AC3-1 handleCardAction 返回 navigated，且全局播放器 play 零次调用
   it('只跳节目页', () => { const play = vi.fn(), nav = vi.fn(); expect(handleCardAction(B.id, B.play, play, nav)).toBe('navigated'); expect(play).not.toHaveBeenCalled(); expect(nav).toHaveBeenCalledWith('/pages/episode/index?id=' + B.id); });
+  // AC3-2 卡片文案为「去收听」（图标 sound）
   it('卡片文案去收听', () => expect(cardAction(B.play)).toEqual({ label: '去收听', icon: 'sound' }));
 });
 describe('AC4 每次点击上报 outbound_click', () => {
@@ -46,4 +48,10 @@ describe('校验', () => {
   });
   it('appId 为 wx 加 16 位十六进制', () => expect([ID.test('wx0123456789abcdef'), ID.test('wx0123')]).toEqual([true, false]));
   it('上报白名单为空即不发请求', () => { expect(endpointOk('https://ev.example.com/x', [])).toBe(false); expect(endpointOk('https://ev.example.com/x', ['ev.example.com'])).toBe(true); expect(endpointOk('https://other.example.com/x', ['ev.example.com'])).toBe(false); });
+  it('带 userinfo(@) 的外链：goListen 返回 none，不写剪贴板、不上报', () => {
+    const x = d(), p = { type: 'external' as const, external_url: 'https://user:pw@podcast.example.com/x', platform: '声浪播客', app_id: null, path: null };
+    expect(goListen('ep_x', p, x)).toBe('none');
+    expect(x.setClipboard).toHaveBeenCalledTimes(0);
+    expect(x.track).toHaveBeenCalledTimes(0);
+  });
 });
